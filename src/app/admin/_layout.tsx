@@ -1,0 +1,22 @@
+import { Redirect, Stack } from 'expo-router';
+
+import { Loading } from '@/components/ui';
+import { useAuth } from '@/providers/auth';
+
+// The real protection is row level security in the database; this guard just
+// keeps non-admins out of screens that would show them nothing.
+export default function AdminLayout() {
+  const { session, profile, loading } = useAuth();
+  if (loading || (session && !profile)) return <Loading />;
+  if (!profile?.is_admin) return <Redirect href="/" />;
+
+  return (
+    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack.Screen name="index" options={{ title: 'Store admin' }} />
+      <Stack.Screen name="seasons" options={{ title: 'Seasons' }} />
+      <Stack.Screen name="products" options={{ title: 'Products' }} />
+      <Stack.Screen name="product-new" options={{ title: 'New product' }} />
+      <Stack.Screen name="orders" options={{ title: 'Orders' }} />
+    </Stack>
+  );
+}

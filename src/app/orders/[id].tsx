@@ -1,0 +1,73 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+
+import { Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
+import { fetchOrder } from '@/lib/catalog';
+import { formatDate, formatPaise, statusLabel } from '@/lib/format';
+import { useAsync } from '@/lib/use-async';
+
+export default function OrderScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: order, error, loading, reload } = useAsync(`order:${id}`, () => fetchOrder(id));
+
+  // Right after checkout the webhook may still be confirming payment.
+  useEffect(() => {
+    if (order?.status !== 'pending_payment') return;
+    const t = setTimeout(reload, 3000);
+    return () => clearTimeout(t);
+  }, [order?.status, reload]);
+
+  if (loading && !order) return <Loading />;
+  if (error) return <ErrorView error={error} onRetry={reload} />;
+  if (!order) return <Empty title="Order not found" />;
+
+  const a = order.shipping_address;
+  return (
+    <Screen edges={[]}>
+      <T variant="title">{order.status === 'paid' ? 'Thank you!' : statusLabel[order.status]}</T>
+      <T variant="muted">
+        Order #{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.created_at)}
+      </T>
+      {order.status === 'pending_payment' ? <T variant="small">Confirming your payment…</T> : null}
+
+      {order.order_items?.map((i) => (
+        <Row key={i.id}>
+          <ProductImage uri={i.image_url} size={56} />
+          <View style={{ flex: 1 }}>
+            <T style={{ fontWeight: '600' }}>{i.product_name}</T>
+            <T variant="small">
+              {i.variant_name} · Qty {i.quantity}
+            </T>
+          </View>
+          <T>{formatPaise(i.line_total_paise)}</T>
+        </Row>
+      ))}
+
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T variant="muted">Subtotal</T>
+          <T>{formatPaise(order.subtotal_paise)}</T>
+        </Row>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T variant="muted">Shipping</T>
+          <T>{order.shipping_paise === 0 ? 'Free' : formatPaise(order.shipping_paise)}</T>
+        </Row>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <T variant="heading">Total</T>
+          <T variant="heading">{formatPaise(order.total_paise)}</T>
+        </Row>
+      </Card>
+
+      <Card style={{ gap: Spacing.one }}>
+        <T variant="small">Delivering to</T>
+        <T style={{ fontWeight: '600' }}>{a.name}</T>
+        <T variant="muted">
+          {[a.line1, a.line2, `${a.city}, ${a.state} ${a.pincode}`].filter(Boolean).join('\n')}
+        </T>
+        <T variant="muted">{a.phone}</T>
+      </Card>
+    </Screen>
+  );
+}
