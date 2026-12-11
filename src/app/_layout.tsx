@@ -1,0 +1,27 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useColorScheme } from 'react-native';
+
+import { AuthProvider } from '@/providers/auth';
+import { CartProvider } from '@/providers/cart';
+
+export default function RootLayout() {
+  const scheme = useColorScheme();
+  return (
+    <ThemeProvider value={scheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <AuthProvider>
+        <CartProvider>
+          <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="season/[slug]" options={{ title: '' }} />
+            <Stack.Screen name="product/[id]" options={{ title: '' }} />
+            <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
+            <Stack.Screen name="sign-in" options={{ title: 'Sign in', presentation: 'modal' }} />
+            <Stack.Screen name="orders/index" options={{ title: 'My orders' }} />
+            <Stack.Screen name="orders/[id]" options={{ title: 'Order' }} />
+            <Stack.Screen name="admin" options={{ headerShown: false }} />
+          </Stack>
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}

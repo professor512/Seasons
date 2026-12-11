@@ -1,0 +1,28 @@
+# Minimal Supabase CLI config. Run `npx supabase init` to see every option.
+project_id = "seasons"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "seasons://"
+additional_redirect_urls = ["seasons://**", "http://localhost:8081"]
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+
+[functions.create-order]
+verify_jwt = true
+
+[functions.verify-payment]
+verify_jwt = true
+
+# Razorpay calls this directly, so there is no Supabase JWT; the handler
+# verifies Razorpay's HMAC signature instead.
+[functions.razorpay-webhook]
+verify_jwt = false

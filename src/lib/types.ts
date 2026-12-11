@@ -1,0 +1,81 @@
+export type Season = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  banner_url: string | null;
+  accent_color: string;
+  starts_at: string;
+  ends_at: string;
+  sort_order: number;
+  is_published: boolean;
+};
+
+export type Variant = {
+  id: string;
+  product_id: string;
+  name: string;
+  sku: string | null;
+  price_paise: number | null;
+  stock: number;
+  sort_order: number;
+};
+
+export type Product = {
+  id: string;
+  season_id: string | null;
+  name: string;
+  description: string | null;
+  price_paise: number;
+  mrp_paise: number | null;
+  gst_rate: number;
+  image_urls: string[];
+  available_from: string | null;
+  available_until: string | null;
+  is_published: boolean;
+  product_variants?: Variant[];
+};
+
+export type OrderStatus =
+  | 'pending_payment'
+  | 'paid'
+  | 'packed'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled'
+  | 'refunded'
+  | 'needs_review';
+
+export type Address = {
+  name: string;
+  phone: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  pincode: string;
+};
+
+export type OrderItem = {
+  id: string;
+  product_name: string;
+  variant_name: string;
+  image_url: string | null;
+  unit_price_paise: number;
+  quantity: number;
+  line_total_paise: number;
+};
+
+export type Order = {
+  id: string;
+  user_id: string;
+  status: OrderStatus;
+  subtotal_paise: number;
+  shipping_paise: number;
+  total_paise: number;
+  shipping_address: Address;
+  razorpay_order_id: string | null;
+  created_at: string;
+  paid_at: string | null;
+  order_items?: OrderItem[];
+};
