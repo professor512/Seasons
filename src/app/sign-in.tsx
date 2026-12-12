@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button, Field, Screen, T, useColors } from '@/components/ui';
 import { useAuth } from '@/providers/auth';
+import { toError } from '@/lib/errors';
 
 export default function SignInScreen() {
   const c = useColors();
@@ -19,7 +20,7 @@ export default function SignInScreen() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setError(toError(e).message);
     } finally {
       setBusy(false);
     }

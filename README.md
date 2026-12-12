@@ -57,27 +57,27 @@ supabase/seed.sql   Sample seasons and products for local development
    ```
 3. Apply the schema:
    ```sh
-   npx supabase db push
+   npx supabase db push --remote
    ```
    Optionally, load the sample data by running `supabase/seed.sql` in the SQL editor.
 4. Make yourself an admin. Sign in once in the app, then run this in the SQL editor:
    ```sql
    update profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');
    ```
-5. Turn on email codes: go to **Authentication > Email templates > Magic link** and make sure the template includes `{{ .Token }}`, so customers receive a 6-digit code.
+5. Turn on email codes. Supabase only lets you edit email templates after you add your own email sender, so first go to **Authentication > Emails** and click **Set up SMTP**. A Gmail address with an app password (`smtp.gmail.com`, port 465) works for testing. Then open the **Magic Link** template and add `<p>Your code is <strong>{{ .Token }}</strong></p>` in the Source view, so customers receive a 6-digit code.
 
 ### 2. Razorpay
 
 1. In the Razorpay Dashboard, create API keys in **Test mode** first.
-2. Store them as Supabase secrets:
+2. Create a webhook secret (any long random string), for example with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Then store all three as Supabase secrets:
    ```sh
-   npx supabase secrets set RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx RAZORPAY_WEBHOOK_SECRET=choose-a-long-random-string
+   npx supabase secrets set --remote RAZORPAY_KEY_ID=rzp_test_xxx RAZORPAY_KEY_SECRET=xxx RAZORPAY_WEBHOOK_SECRET=choose-a-long-random-string
    ```
 3. Deploy the functions:
    ```sh
-   npx supabase functions deploy create-order
-   npx supabase functions deploy verify-payment
-   npx supabase functions deploy razorpay-webhook --no-verify-jwt
+   npx supabase functions deploy create-order --remote
+   npx supabase functions deploy verify-payment --remote
+   npx supabase functions deploy razorpay-webhook --no-verify-jwt --remote
    ```
 4. In the Razorpay Dashboard, go to **Settings > Webhooks** and add:
    - **URL:** `https://<project-ref>.supabase.co/functions/v1/razorpay-webhook`
@@ -91,7 +91,7 @@ cp .env.example .env      # fill in your Supabase URL and anon/publishable key
 npm install
 ```
 
-Razorpay uses native code, so the app runs in a **development build**, not Expo Go:
+Razorpay uses native code, so the app runs in a **development build**, not Expo Go. You need the Android SDK (via Android Studio) with `ANDROID_HOME` set and `platform-tools` on your `PATH`:
 
 ```sh
 npx expo run:android      # needs Android Studio

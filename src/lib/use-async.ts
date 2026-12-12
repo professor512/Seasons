@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { toError } from './errors';
+
 type State<T> = { token?: string; data?: T; error: Error | null };
 
 /**
@@ -15,9 +17,7 @@ export function useAsync<T>(key: string, load: () => Promise<T>) {
     let active = true;
     load().then(
       (data) => active && setState({ token, data, error: null }),
-      (e) =>
-        active &&
-        setState((s) => ({ token, data: s.data, error: e instanceof Error ? e : new Error(String(e)) })),
+      (e) => active && setState((s) => ({ token, data: s.data, error: toError(e) })),
     );
     return () => {
       active = false;

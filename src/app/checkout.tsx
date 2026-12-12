@@ -8,6 +8,7 @@ import { CheckoutCancelled, payForCart } from '@/lib/payments';
 import type { Address } from '@/lib/types';
 import { useAuth } from '@/providers/auth';
 import { useCart } from '@/providers/cart';
+import { toError } from '@/lib/errors';
 
 const EMPTY: Address = { name: '', phone: '', line1: '', line2: '', city: '', state: '', pincode: '' };
 
@@ -51,7 +52,7 @@ export default function CheckoutScreen() {
       if (e instanceof CheckoutCancelled) {
         Alert.alert('Payment not completed', 'Your items are held for 30 minutes. You can try again.');
       } else {
-        setError(e instanceof Error ? e.message : 'Checkout failed');
+        setError(toError(e).message);
       }
     } finally {
       setBusy(false);

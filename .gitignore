@@ -47,3 +47,7 @@ supabase/.branches
 supabase/.temp
 supabase/functions/.env
 .env
+
+# Generated native projects (Expo prebuild / expo run)
+/android
+/ios

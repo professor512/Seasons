@@ -13,7 +13,7 @@ site_url = "seasons://"
 additional_redirect_urls = ["seasons://**", "http://localhost:8081"]
 
 [auth.email]
-enable_signup = true
+enabled = true
 otp_length = 6
 
 [functions.create-order]
