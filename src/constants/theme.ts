@@ -7,6 +7,8 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+import { Brand } from './brand';
+
 export const Colors = {
   light: {
     text: '#000000',
@@ -14,7 +16,7 @@ export const Colors = {
     backgroundElement: '#F0F0F3',
     backgroundSelected: '#E0E1E6',
     textSecondary: '#60646C',
-    tint: '#C2410C',
+    tint: Brand.primary,
     onTint: '#ffffff',
     border: '#E4E4E7',
     danger: '#B91C1C',
@@ -26,7 +28,7 @@ export const Colors = {
     backgroundElement: '#212225',
     backgroundSelected: '#2E3135',
     textSecondary: '#B0B4BA',
-    tint: '#FB923C',
+    tint: Brand.primaryDark,
     onTint: '#1C1917',
     border: '#2E3135',
     danger: '#F87171',

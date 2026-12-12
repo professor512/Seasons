@@ -2,7 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
-import { Button, Field, Row, Screen, T, useColors } from '@/components/ui';
+import { pickAndUploadProductImage } from '@/lib/images';
+import { toError } from '@/lib/errors';
+
+import { Button, Field, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import type { Season } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
@@ -18,6 +21,20 @@ export default function NewProduct() {
   const [seasonId, setSeasonId] = useState<string | null>(null);
   const [f, setF] = useState({ name: '', description: '', price: '', mrp: '', gst: '18', image: '', variants: 'Standard', stock: '0' });
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  async function addPhoto() {
+    setUploading(true);
+    setError(null);
+    try {
+      const url = await pickAndUploadProductImage();
+      if (url) setF((prev) => ({ ...prev, image: url }));
+    } catch (e) {
+      setError(toError(e).message);
+    } finally {
+      setUploading(false);
+    }
+  }
   const [error, setError] = useState<string | null>(null);
 
   async function save() {
@@ -82,7 +99,14 @@ export default function NewProduct() {
         <Field label="MRP ₹ (optional)" value={f.mrp} onChangeText={(mrp) => setF({ ...f, mrp })} keyboardType="decimal-pad" style={{ flex: 1 }} />
       </Row>
       <Field label="GST %" value={f.gst} onChangeText={(gst) => setF({ ...f, gst })} keyboardType="decimal-pad" />
-      <Field label="Image URL" value={f.image} onChangeText={(image) => setF({ ...f, image })} autoCapitalize="none" />
+      <T variant="small">Photo</T>
+      {f.image ? <ProductImage uri={f.image} size={160} /> : null}
+      <Button
+        title={f.image ? 'Change photo' : 'Add photo from gallery'}
+        variant="secondary"
+        loading={uploading}
+        onPress={addPhoto}
+      />
       <Field label="Options, comma separated" value={f.variants} onChangeText={(variants) => setF({ ...f, variants })} />
       <Field label="Starting stock per option" value={f.stock} onChangeText={(stock) => setF({ ...f, stock })} keyboardType="number-pad" />
       <T variant="small">New products are saved as drafts. Publish them from the products list.</T>

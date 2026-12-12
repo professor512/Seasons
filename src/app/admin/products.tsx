@@ -1,8 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, Switch, View } from 'react-native';
+import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { Button, Card, ErrorView, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
+import { toError } from '@/lib/errors';
 import { formatPaise } from '@/lib/format';
+import { pickAndUploadProductImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type { Product, Variant } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
@@ -27,6 +29,18 @@ export default function AdminProducts() {
     reload();
   }
 
+  async function changePhoto(p: Product) {
+    try {
+      const url = await pickAndUploadProductImage();
+      if (!url) return;
+      // New photo becomes the main image; older ones are kept after it.
+      await supabase.from('products').update({ image_urls: [url, ...p.image_urls] }).eq('id', p.id);
+      reload();
+    } catch (e) {
+      Alert.alert('Upload failed', toError(e).message);
+    }
+  }
+
   async function adjustStock(v: Variant, delta: number) {
     const stock = Math.max(0, v.stock + delta);
     await supabase.from('product_variants').update({ stock }).eq('id', v.id);
@@ -41,7 +55,12 @@ export default function AdminProducts() {
       {data?.map((p) => (
         <Card key={p.id}>
           <Row style={{ alignItems: 'flex-start' }}>
-            <ProductImage uri={p.image_urls[0]} size={56} />
+            <Pressable onPress={() => changePhoto(p)} accessibilityLabel="Change photo">
+              <ProductImage uri={p.image_urls[0]} size={56} />
+              <T variant="small" style={{ textAlign: 'center', color: c.tint }}>
+                Photo
+              </T>
+            </Pressable>
             <View style={{ flex: 1 }}>
               <T style={{ fontWeight: '600' }}>{p.name}</T>
               <T variant="small">
