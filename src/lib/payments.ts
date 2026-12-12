@@ -1,5 +1,7 @@
 import RazorpayCheckout from 'react-native-razorpay';
 
+import { Brand } from '@/constants/brand';
+
 import { supabase } from './supabase';
 import type { Address } from './types';
 
@@ -38,10 +40,10 @@ export async function payForCart(
       order_id: data.razorpay_order_id,
       amount: data.amount_paise,
       currency: data.currency,
-      name: 'Seasons',
-      description: 'Seasonal goods order',
+      name: Brand.name,
+      description: Brand.paymentDescription,
       prefill,
-      theme: { color: '#C2410C' },
+      theme: { color: Brand.primary },
     });
   } catch (e) {
     const err = e as { code?: number; description?: string };

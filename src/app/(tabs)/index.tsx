@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SeasonBanner } from '@/components/season-banner';
 import { Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
+import { Brand } from '@/constants/brand';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { fetchSeasons } from '@/lib/catalog';
 import { useAsync } from '@/lib/use-async';
@@ -22,7 +23,7 @@ export default function HomeScreen() {
           width: '100%',
           alignSelf: 'center',
         }}>
-        <T variant="title">Seasons</T>
+        <T variant="title">{Brand.name}</T>
         {loading && !data ? <Loading /> : null}
         {error ? <ErrorView error={error} onRetry={reload} /> : null}
         {data ? (
