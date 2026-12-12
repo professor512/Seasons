@@ -9,7 +9,7 @@ type AuthState = {
   session: Session | null;
   profile: Profile | null;
   loading: boolean;
-  /** Emails a 6-digit code. */
+  /** Emails a one-time code (6 to 8 digits, set by the project's Email OTP Length). */
   sendCode: (email: string) => Promise<void>;
   verifyCode: (email: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;

@@ -30,7 +30,7 @@ export default function SignInScreen() {
     <Screen edges={[]}>
       {step === 'email' ? (
         <>
-          <T variant="muted">We&apos;ll email you a 6-digit code. No password needed.</T>
+          <T variant="muted">We&apos;ll email you a sign-in code. No password needed.</T>
           <Field
             label="Email"
             value={email}
@@ -59,14 +59,14 @@ export default function SignInScreen() {
             onChangeText={setCode}
             keyboardType="number-pad"
             autoComplete="one-time-code"
-            maxLength={6}
+            maxLength={8}
           />
           <Button
             title="Sign in"
             loading={busy}
-            disabled={code.length !== 6}
+            disabled={!/^\d{6,8}$/.test(code)}
             onPress={() => run(async () => {
-              await verifyCode(email.trim(), code);
+              await verifyCode(email.trim(), code.trim());
               router.back();
             })}
           />
