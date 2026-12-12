@@ -64,7 +64,7 @@ supabase/seed.sql   Sample seasons and products for local development
    ```sql
    update profiles set is_admin = true where id = (select id from auth.users where email = 'you@example.com');
    ```
-5. Turn on email codes. Supabase only lets you edit email templates after you add your own email sender, so first go to **Authentication > Emails** and click **Set up SMTP**. A Gmail address with an app password (`smtp.gmail.com`, port 465) works for testing. Then open the **Magic Link** template and add `<p>Your code is <strong>{{ .Token }}</strong></p>` in the Source view, so customers receive a 6-digit code.
+5. Turn on email codes. Supabase only lets you edit email templates after you add your own email sender, so first go to **Authentication > Emails** and click **Set up SMTP**. A Gmail address with an app password (`smtp.gmail.com`, port 465) works for testing. Then open the **Magic Link** template and add `<p>Your code is <strong>{{ .Token }}</strong></p>` in the Source view, so customers receive a code. Add the same line to the **Confirm signup** template, which is what first-time users get. The code length is set under **Authentication > Sign In / Providers > Email > Email OTP Length**, and the app accepts 6 to 8 digits.
 
 ### 2. Razorpay
 
