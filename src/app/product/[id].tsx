@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BottomBar } from '@/components/bottom-bar';
+import { DeliveryCheck } from '@/components/delivery-check';
 import { Icon } from '@/components/icon';
 import { ImageCarousel } from '@/components/image-carousel';
 import { PriceTag } from '@/components/price';
@@ -142,6 +143,7 @@ export default function ProductScreen() {
 
           <View style={[styles.section, styles.divider, { borderColor: c.border, gap: 12 }]}>
             <T style={{ fontWeight: '700' }}>Delivery & payment</T>
+            <DeliveryCheck />
             <InfoRow ios="shippingbox" android="local_shipping" text="Free delivery on orders of ₹999 or more, otherwise ₹79" />
             <InfoRow ios="lock.shield" android="verified_user" text="Secure payment with UPI, cards, netbanking or wallets" />
           </View>
