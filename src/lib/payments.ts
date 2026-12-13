@@ -2,6 +2,7 @@ import RazorpayCheckout from 'react-native-razorpay';
 
 import { Brand } from '@/constants/brand';
 
+import { functionErrorMessage } from './errors';
 import { supabase } from './supabase';
 import type { Address } from './types';
 
@@ -63,17 +64,4 @@ export async function payForCart(
   if (verify.error) console.warn('verify-payment failed; webhook will reconcile', verify.error);
 
   return data.order_id;
-}
-
-async function functionErrorMessage(error: unknown, fallback: string): Promise<string> {
-  const ctx = (error as { context?: Response } | null)?.context;
-  if (ctx && typeof ctx.json === 'function') {
-    try {
-      const body = await ctx.json();
-      if (body?.error) return body.error;
-    } catch {
-      // ignore
-    }
-  }
-  return fallback;
 }

@@ -20,6 +20,7 @@ export default function AdminLayout() {
       <Stack.Screen name="categories" options={{ title: 'Categories' }} />
       <Stack.Screen name="coupons" options={{ title: 'Coupons' }} />
       <Stack.Screen name="sales" options={{ title: 'Sales' }} />
+      <Stack.Screen name="requests" options={{ title: 'Cancel & return requests' }} />
       <Stack.Screen name="orders" options={{ title: 'Orders' }} />
     </Stack>
   );
