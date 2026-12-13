@@ -31,3 +31,6 @@ verify_jwt = false
 # header (NOTIFY_SECRET) instead of a user JWT.
 [functions.notify-order]
 verify_jwt = false
+
+[functions.notify-restock]
+verify_jwt = false
