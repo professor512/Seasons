@@ -156,7 +156,8 @@ npx supabase functions deploy notify-order
 ```
 
 `SELLER_STATE` decides CGST + SGST (same state as the customer) or IGST
-(other states). Leave out `SELLER_GSTIN` if you are not GST registered yet.
+(other states). Leave out `SELLER_GSTIN` if you are not GST registered yet: the PDF
+is then a plain "Invoice" with no GST shown, and becomes a tax invoice once you set it.
 Gmail allows about 500 emails a day. Have your accountant check the invoice
 format before going live.
 
