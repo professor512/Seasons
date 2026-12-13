@@ -1,19 +1,45 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, Linking, Pressable, View } from 'react-native';
 
 import { OrderRequestSection } from '@/components/order-request-section';
 import { OrderTimeline } from '@/components/order-timeline';
 import { Button, Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { fetchOrder } from '@/lib/catalog';
+import { toError } from '@/lib/errors';
 import { formatDate, formatPaise, statusLabel } from '@/lib/format';
+import { planReorder } from '@/lib/reorder';
 import { useAsync } from '@/lib/use-async';
+import { useCart } from '@/providers/cart';
 
 export default function OrderScreen() {
   const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: order, error, loading, reload } = useAsync(`order:${id}`, () => fetchOrder(id));
+  const { add } = useCart();
+  const [reordering, setReordering] = useState(false);
+
+  async function buyAgain() {
+    if (!order?.order_items?.length) return;
+    setReordering(true);
+    try {
+      const plan = await planReorder(order.order_items);
+      for (const { line, quantity } of plan.lines) add(line, quantity);
+      if (!plan.lines.length) {
+        Alert.alert('Not available right now', 'None of these items are in stock or in season at the moment.');
+        return;
+      }
+      if (plan.unavailable.length) {
+        Alert.alert('Added to your cart', `These are not available right now:\n${plan.unavailable.join('\n')}`);
+      }
+      router.push('/cart');
+    } catch (e) {
+      Alert.alert('Could not add items', toError(e).message);
+    } finally {
+      setReordering(false);
+    }
+  }
 
   // Right after checkout the webhook may still be confirming payment.
   useEffect(() => {
@@ -106,6 +132,10 @@ export default function OrderScreen() {
           <T variant="heading">{formatPaise(order.total_paise)}</T>
         </Row>
       </Card>
+
+      {order.status !== 'pending_payment' && order.order_items?.some((i) => i.product_id) ? (
+        <Button title="Buy again" variant="secondary" loading={reordering} onPress={buyAgain} />
+      ) : null}
 
       <OrderRequestSection order={order} onChanged={reload} />
 

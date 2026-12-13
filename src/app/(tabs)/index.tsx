@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState, type ComponentProps } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { Brand } from '@/constants/brand';
 import { MaxContentWidth } from '@/constants/theme';
 import { fetchCategories, fetchLiveProducts, fetchSeasons } from '@/lib/catalog';
 import { daysUntil, formatDate } from '@/lib/format';
+import { fetchRecentlyViewed } from '@/lib/recent';
 import type { Product } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
 import { useCart } from '@/providers/cart';
@@ -29,6 +30,9 @@ export default function HomeScreen() {
   const c = useColors();
   const { count } = useCart();
   const { data, error, loading, reload } = useAsync('home', loadHome);
+  const [visit, setVisit] = useState(0);
+  useFocusEffect(useCallback(() => setVisit((v) => v + 1), []));
+  const { data: recent } = useAsync(`home-recent:${visit}`, () => fetchRecentlyViewed());
 
   const deals: Product[] = (data?.products ?? [])
     .filter((p) => discountPercent(p.price_paise, p.mrp_paise) > 0)
@@ -91,6 +95,8 @@ export default function HomeScreen() {
                 <T variant="muted">Check the upcoming collections below.</T>
               </Empty>
             ) : null}
+
+            {recent?.length ? <ProductRow title="Recently viewed" products={recent} /> : null}
 
             <ProductRow title="Best deals" subtitle="Biggest discounts this season" products={deals} />
 

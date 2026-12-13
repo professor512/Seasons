@@ -3,11 +3,12 @@ import { discountPercent } from '@/components/price';
 import { totalStock } from './catalog';
 import type { Product } from './types';
 
-export type SortKey = 'popular' | 'low' | 'high' | 'discount';
+export type SortKey = 'popular' | 'low' | 'high' | 'discount' | 'rating';
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'popular', label: 'Recommended' },
   { key: 'discount', label: 'Best discount' },
+  { key: 'rating', label: 'Top rated' },
   { key: 'low', label: 'Price: low to high' },
   { key: 'high', label: 'Price: high to low' },
 ];
@@ -26,6 +27,10 @@ export function sortProducts(list: Product[], key: SortKey): Product[] {
         (a, b) =>
           inStockFirst(a, b) ||
           discountPercent(b.price_paise, b.mrp_paise) - discountPercent(a.price_paise, a.mrp_paise),
+      );
+    case 'rating':
+      return sorted.sort(
+        (a, b) => inStockFirst(a, b) || (b.rating_avg ?? 0) - (a.rating_avg ?? 0) || b.rating_count - a.rating_count,
       );
     default:
       return sorted.sort(inStockFirst);
