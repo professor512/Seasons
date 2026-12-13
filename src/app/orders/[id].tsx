@@ -31,6 +31,7 @@ export default function OrderScreen() {
       <T variant="muted">
         Order #{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.created_at)}
       </T>
+      {order.invoice_number ? <T variant="small">Invoice {order.invoice_number} · sent to your email</T> : null}
       {order.status === 'pending_payment' ? <T variant="small">Confirming your payment…</T> : null}
 
       {['paid', 'packed', 'shipped', 'delivered'].includes(order.status) ? (

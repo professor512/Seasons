@@ -1,7 +1,9 @@
-// Sends a push notification when an order changes status. Called by the
+// Sends a push notification when an order changes status, and the order
+// confirmation email with the GST invoice when it is paid. Called by the
 // order_events_notify database trigger (see the push_notifications migration),
 // which sends the shared NOTIFY_SECRET in the x-notify-secret header.
 import { json } from '../_shared/cors.ts';
+import { sendOrderConfirmation } from '../_shared/order-email.ts';
 import { serviceClient } from '../_shared/supabase.ts';
 
 const MESSAGES: Record<string, (ref: string, courier: string | null) => { title: string; body: string }> = {
@@ -42,11 +44,20 @@ Deno.serve(async (req) => {
   if (error || !event?.orders) return json({ error: 'Event not found' }, 404);
 
   const order = event.orders as unknown as { id: string; user_id: string; courier: string | null };
+
+  let email = 'skipped';
+  if (event.status === 'paid') {
+    email = await sendOrderConfirmation(db, order.id).catch((e) => {
+      console.error('Order email failed', order.id, e);
+      return 'failed';
+    });
+  }
+
   const make = MESSAGES[event.status];
-  if (!make) return json({ skipped: true });
+  if (!make) return json({ email, skipped: true });
 
   const { data: tokens } = await db.from('push_tokens').select('token').eq('user_id', order.user_id);
-  if (!tokens?.length) return json({ sent: 0 });
+  if (!tokens?.length) return json({ email, sent: 0 });
 
   const { title, body } = make(order.id.slice(0, 8).toUpperCase(), order.courier);
   const messages = tokens.map(({ token }) => ({
@@ -70,7 +81,7 @@ Deno.serve(async (req) => {
   const result = await res.json().catch(() => null);
   if (!res.ok) {
     console.error('Expo push failed', res.status, result);
-    return json({ error: 'Push service error' }, 502);
+    return json({ email, error: 'Push service error' }, 502);
   }
 
   // Forget devices that uninstalled the app or turned notifications off.
@@ -80,5 +91,5 @@ Deno.serve(async (req) => {
     .filter((t): t is string => t !== null);
   if (dead.length) await db.from('push_tokens').delete().in('token', dead);
 
-  return json({ sent: messages.length - dead.length });
+  return json({ email, sent: messages.length - dead.length });
 });
