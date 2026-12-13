@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert, Pressable, Switch, View } from 'react-native';
+import { Alert, Pressable, Switch } from 'react-native';
 
 import { Button, Card, ErrorView, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { toError } from '@/lib/errors';
@@ -9,12 +9,12 @@ import { supabase } from '@/lib/supabase';
 import type { Product, Variant } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
 
-type AdminProduct = Product & { seasons: { name: string } | null };
+type AdminProduct = Product & { seasons: { name: string } | null; categories: { name: string } | null };
 
 async function loadProducts(): Promise<AdminProduct[]> {
   const { data, error } = await supabase
     .from('products')
-    .select('*, product_variants(*), seasons(name)')
+    .select('*, product_variants(*), seasons(name), categories(name)')
     .order('created_at', { ascending: false });
   if (error) throw error;
   return data as AdminProduct[];
@@ -61,12 +61,18 @@ export default function AdminProducts() {
                 Photo
               </T>
             </Pressable>
-            <View style={{ flex: 1 }}>
+            <Pressable
+              style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/admin/product/[id]', params: { id: p.id } })}
+              accessibilityHint="Opens the edit screen">
               <T style={{ fontWeight: '600' }}>{p.name}</T>
               <T variant="small">
-                {p.seasons?.name ?? 'No season'} · {formatPaise(p.price_paise)}
+                {p.categories?.name ?? 'No category'} · {p.seasons?.name ?? 'No season'} · {formatPaise(p.price_paise)}
               </T>
-            </View>
+              <T variant="small" style={{ color: c.tint }}>
+                Edit details
+              </T>
+            </Pressable>
             <Switch value={p.is_published} onValueChange={() => togglePublished(p)} />
           </Row>
           {(p.product_variants ?? []).map((v) => (
