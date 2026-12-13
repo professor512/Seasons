@@ -48,16 +48,18 @@ export function T({
   variant = 'body',
   style,
   numberOfLines,
+  selectable,
 }: {
   children: ReactNode;
   variant?: TextVariant;
   style?: StyleProp<TextStyle>;
   numberOfLines?: number;
+  selectable?: boolean;
 }) {
   const c = useColors();
   const color = variant === 'muted' || variant === 'small' ? c.textSecondary : c.text;
   return (
-    <Text numberOfLines={numberOfLines} style={[styles[variant], { color }, style]}>
+    <Text numberOfLines={numberOfLines} selectable={selectable} style={[styles[variant], { color }, style]}>
       {children}
     </Text>
   );

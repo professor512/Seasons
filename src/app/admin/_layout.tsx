@@ -26,6 +26,7 @@ export default function AdminLayout() {
       <Stack.Screen name="orders" options={{ title: 'Orders' }} />
       <Stack.Screen name="low-stock" options={{ title: 'Low stock' }} />
       <Stack.Screen name="customers" options={{ title: 'Customers' }} />
+      <Stack.Screen name="import" options={{ title: 'Bulk upload' }} />
     </Stack>
   );
 }
