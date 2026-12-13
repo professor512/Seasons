@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
-import { Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T } from '@/components/ui';
+import { OrderTimeline } from '@/components/order-timeline';
+import { Button, Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { fetchOrder } from '@/lib/catalog';
 import { formatDate, formatPaise, statusLabel } from '@/lib/format';
@@ -31,6 +32,33 @@ export default function OrderScreen() {
         Order #{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.created_at)}
       </T>
       {order.status === 'pending_payment' ? <T variant="small">Confirming your payment…</T> : null}
+
+      {['paid', 'packed', 'shipped', 'delivered'].includes(order.status) ? (
+        <Card>
+          <OrderTimeline order={order} />
+        </Card>
+      ) : null}
+      {order.status === 'cancelled' ? (
+        <Card>
+          <T variant="muted">This order was cancelled. If you were charged, the amount will be refunded to your original payment method.</T>
+        </Card>
+      ) : null}
+      {order.status === 'needs_review' ? (
+        <Card>
+          <T variant="muted">We received your payment and are checking this order. We will update you shortly.</T>
+        </Card>
+      ) : null}
+
+      {order.tracking_number || order.tracking_url ? (
+        <Card style={{ gap: Spacing.one }}>
+          <T variant="small">Shipment</T>
+          <T style={{ fontWeight: '600' }}>{order.courier ?? 'Courier'}</T>
+          {order.tracking_number ? <T variant="muted">Tracking number: {order.tracking_number}</T> : null}
+          {order.tracking_url ? (
+            <Button title="Track package" variant="secondary" onPress={() => Linking.openURL(order.tracking_url!)} />
+          ) : null}
+        </Card>
+      ) : null}
 
       {order.order_items?.map((i) => (
         <Row key={i.id}>

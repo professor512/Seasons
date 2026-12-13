@@ -101,7 +101,11 @@ export async function fetchMyOrders(): Promise<Order[]> {
 }
 
 export async function fetchOrder(id: string): Promise<Order | null> {
-  const { data, error } = await supabase.from('orders').select('*, order_items(*)').eq('id', id).maybeSingle();
+  const { data, error } = await supabase.from('orders')
+    .select('*, order_items(*), order_events(*)')
+    .eq('id', id)
+    .order('created_at', { referencedTable: 'order_events' })
+    .maybeSingle();
   if (error) throw error;
   return data as Order | null;
 }
