@@ -29,6 +29,7 @@ export default function AdminHome() {
         <Stat label="Needs review" value={data?.review} />
         <Stat label="Low stock" value={data?.lowStock} />
       </Row>
+      <Button title="Sales dashboard" onPress={() => router.push('/admin/sales')} />
       <Button title="Seasons" variant="secondary" onPress={() => router.push('/admin/seasons')} />
       <Button title="Categories" variant="secondary" onPress={() => router.push('/admin/categories')} />
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />

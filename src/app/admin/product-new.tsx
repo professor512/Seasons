@@ -2,11 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
-import { pickAndUploadProductImage } from '@/lib/images';
-import { toError } from '@/lib/errors';
 
-import { Button, Field, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
+import { Button, Field, Row, Screen, T, useColors } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
+import { PhotoManager } from '@/components/photo-manager';
 import { PickPills } from '@/components/pick-pills';
 import { fetchCategories } from '@/lib/catalog';
 import type { Season } from '@/lib/types';
@@ -23,22 +22,10 @@ export default function NewProduct() {
   const { data: categories } = useAsync('admin-category-picker', fetchCategories);
   const [seasonId, setSeasonId] = useState<string | null>(null);
   const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [f, setF] = useState({ name: '', description: '', price: '', mrp: '', gst: '18', image: '', variants: 'Standard', stock: '0' });
+  const [f, setF] = useState({ name: '', description: '', price: '', mrp: '', gst: '18', variants: 'Standard', stock: '0' });
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [images, setImages] = useState<string[]>([]);
 
-  async function addPhoto() {
-    setUploading(true);
-    setError(null);
-    try {
-      const url = await pickAndUploadProductImage();
-      if (url) setF((prev) => ({ ...prev, image: url }));
-    } catch (e) {
-      setError(toError(e).message);
-    } finally {
-      setUploading(false);
-    }
-  }
   const [error, setError] = useState<string | null>(null);
 
   async function save() {
@@ -59,7 +46,7 @@ export default function NewProduct() {
         price_paise: price,
         mrp_paise: f.mrp ? rupeesToPaise(f.mrp) : null,
         gst_rate: parseFloat(f.gst) || 18,
-        image_urls: f.image ? [f.image.trim()] : [],
+        image_urls: images,
       })
       .select('id')
       .single();
@@ -105,14 +92,7 @@ export default function NewProduct() {
         <Field label="MRP ₹ (optional)" value={f.mrp} onChangeText={(mrp) => setF({ ...f, mrp })} keyboardType="decimal-pad" style={{ flex: 1 }} />
       </Row>
       <Field label="GST %" value={f.gst} onChangeText={(gst) => setF({ ...f, gst })} keyboardType="decimal-pad" />
-      <T variant="small">Photo</T>
-      {f.image ? <ProductImage uri={f.image} size={160} /> : null}
-      <Button
-        title={f.image ? 'Change photo' : 'Add photo from gallery'}
-        variant="secondary"
-        loading={uploading}
-        onPress={addPhoto}
-      />
+      <PhotoManager urls={images} onChange={setImages} />
       <Field label="Options, comma separated" value={f.variants} onChangeText={(variants) => setF({ ...f, variants })} />
       <Field label="Starting stock per option" value={f.stock} onChangeText={(stock) => setF({ ...f, stock })} keyboardType="number-pad" />
       <T variant="small">New products are saved as drafts. Publish them from the products list.</T>

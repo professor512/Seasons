@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, Pressable, Switch } from 'react-native';
 
+import { MAX_PHOTOS } from '@/components/photo-manager';
 import { Button, Card, ErrorView, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { toError } from '@/lib/errors';
 import { formatPaise } from '@/lib/format';
@@ -34,7 +35,7 @@ export default function AdminProducts() {
       const url = await pickAndUploadProductImage();
       if (!url) return;
       // New photo becomes the main image; older ones are kept after it.
-      await supabase.from('products').update({ image_urls: [url, ...p.image_urls] }).eq('id', p.id);
+      await supabase.from('products').update({ image_urls: [url, ...p.image_urls].slice(0, MAX_PHOTOS) }).eq('id', p.id);
       reload();
     } catch (e) {
       Alert.alert('Upload failed', toError(e).message);

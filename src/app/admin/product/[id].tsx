@@ -2,10 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Switch } from 'react-native';
 
+import { PhotoManager } from '@/components/photo-manager';
 import { PickPills } from '@/components/pick-pills';
-import { Button, ErrorView, Field, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
-import { toError } from '@/lib/errors';
-import { pickAndUploadProductImage } from '@/lib/images';
+import { Button, ErrorView, Field, Loading, Row, Screen, T, useColors } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 import type { Category, Product, Season } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
@@ -48,21 +47,7 @@ function EditForm({ product, seasons, categories }: EditData) {
   const [published, setPublished] = useState(product.is_published);
   const [images, setImages] = useState(product.image_urls);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  async function changePhoto() {
-    setUploading(true);
-    setError(null);
-    try {
-      const url = await pickAndUploadProductImage();
-      if (url) setImages((prev) => [url, ...prev]);
-    } catch (e) {
-      setError(toError(e).message);
-    } finally {
-      setUploading(false);
-    }
-  }
 
   async function save() {
     const price = rupeesToPaise(f.price);
@@ -93,8 +78,7 @@ function EditForm({ product, seasons, categories }: EditData) {
 
   return (
     <Screen edges={[]}>
-      {images[0] ? <ProductImage uri={images[0]} size={160} /> : null}
-      <Button title={images[0] ? 'Change photo' : 'Add photo'} variant="secondary" loading={uploading} onPress={changePhoto} />
+      <PhotoManager urls={images} onChange={setImages} />
       <Field label="Name" value={f.name} onChangeText={(name) => setF({ ...f, name })} />
       <Field label="Description" value={f.description} onChangeText={(description) => setF({ ...f, description })} multiline />
       <Row>
