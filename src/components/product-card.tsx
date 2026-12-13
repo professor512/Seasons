@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DiscountBadge, discountPercent, PriceTag } from '@/components/price';
+import { RatingBadge } from '@/components/stars';
 import { ProductImage, T, useColors } from '@/components/ui';
 import { WishlistButton } from '@/components/wishlist-button';
 import { totalStock } from '@/lib/catalog';
@@ -36,6 +37,7 @@ export function ProductCard({ product, width }: { product: Product; width?: numb
         <T numberOfLines={2} style={{ fontSize: 14, fontWeight: '500', minHeight: 38 }}>
           {product.name}
         </T>
+        <RatingBadge avg={product.rating_avg} count={product.rating_count} />
         <PriceTag price={product.price_paise} mrp={product.mrp_paise} size="sm" />
         {stock > 0 && stock <= 5 ? (
           <T style={{ fontSize: 12, color: c.danger, fontWeight: '600' }}>Only {stock} left</T>

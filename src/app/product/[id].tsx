@@ -6,7 +6,10 @@ import { BottomBar } from '@/components/bottom-bar';
 import { Icon } from '@/components/icon';
 import { ImageCarousel } from '@/components/image-carousel';
 import { PriceTag } from '@/components/price';
+import { ProductQuestions } from '@/components/product-questions';
+import { ProductReviews } from '@/components/product-reviews';
 import { ProductRow } from '@/components/product-row';
+import { RatingBadge } from '@/components/stars';
 import { Button, Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
 import { WishlistButton } from '@/components/wishlist-button';
 import { MaxContentWidth } from '@/constants/theme';
@@ -97,6 +100,7 @@ export default function ProductScreen() {
         <View style={styles.inner}>
           <View style={styles.section}>
             <T style={{ fontSize: 20, fontWeight: '700' }}>{product.name}</T>
+            <RatingBadge avg={product.rating_avg} count={product.rating_count} />
             <PriceTag price={price} mrp={product.mrp_paise} size="lg" />
             <T style={{ fontSize: 12, color: c.success, fontWeight: '600' }}>Inclusive of all taxes</T>
           </View>
@@ -148,6 +152,14 @@ export default function ProductScreen() {
               <T variant="muted">{product.description}</T>
             </View>
           ) : null}
+
+          <View style={[styles.section, styles.divider, { borderColor: c.border }]}>
+            <ProductReviews product={product} />
+          </View>
+
+          <View style={[styles.section, styles.divider, { borderColor: c.border }]}>
+            <ProductQuestions productId={product.id} />
+          </View>
 
           {data.related.length > 0 ? (
             <View style={[styles.divider, { borderColor: c.border, paddingTop: 16 }]}>

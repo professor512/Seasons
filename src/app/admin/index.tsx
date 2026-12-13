@@ -17,11 +17,15 @@ async function loadStats() {
     count('needs_review'),
     supabase.from('order_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
   ]);
+  const { count: questions } = await supabase
+    .from('product_questions')
+    .select('id', { count: 'exact', head: true })
+    .is('answer', null);
   const { count: lowStock } = await supabase
     .from('product_variants')
     .select('id', { count: 'exact', head: true })
     .lte('stock', 5);
-  return { paid, review, requests: requests.count ?? 0, lowStock: lowStock ?? 0 };
+  return { paid, review, requests: requests.count ?? 0, questions: questions ?? 0, lowStock: lowStock ?? 0 };
 }
 
 export default function AdminHome() {
@@ -44,6 +48,11 @@ export default function AdminHome() {
         title={data?.requests ? `Cancel & return requests (${data.requests})` : 'Cancel & return requests'}
         variant="secondary"
         onPress={() => router.push('/admin/requests')}
+      />
+      <Button
+        title={data?.questions ? `Reviews & questions (${data.questions} to answer)` : 'Reviews & questions'}
+        variant="secondary"
+        onPress={() => router.push('/admin/feedback')}
       />
     </Screen>
   );

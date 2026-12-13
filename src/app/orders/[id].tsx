@@ -1,16 +1,17 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Linking, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { OrderRequestSection } from '@/components/order-request-section';
 import { OrderTimeline } from '@/components/order-timeline';
-import { Button, Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T } from '@/components/ui';
+import { Button, Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { fetchOrder } from '@/lib/catalog';
 import { formatDate, formatPaise, statusLabel } from '@/lib/format';
 import { useAsync } from '@/lib/use-async';
 
 export default function OrderScreen() {
+  const c = useColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: order, error, loading, reload } = useAsync(`order:${id}`, () => fetchOrder(id));
 
@@ -63,16 +64,26 @@ export default function OrderScreen() {
       ) : null}
 
       {order.order_items?.map((i) => (
-        <Row key={i.id}>
-          <ProductImage uri={i.image_url} size={56} />
-          <View style={{ flex: 1 }}>
-            <T style={{ fontWeight: '600' }}>{i.product_name}</T>
-            <T variant="small">
-              {i.variant_name} · Qty {i.quantity}
-            </T>
-          </View>
-          <T>{formatPaise(i.line_total_paise)}</T>
-        </Row>
+        <Pressable
+          key={i.id}
+          disabled={!i.product_id}
+          onPress={() => i.product_id && router.push({ pathname: '/product/[id]', params: { id: i.product_id } })}>
+          <Row>
+            <ProductImage uri={i.image_url} size={56} />
+            <View style={{ flex: 1 }}>
+              <T style={{ fontWeight: '600' }}>{i.product_name}</T>
+              <T variant="small">
+                {i.variant_name} · Qty {i.quantity}
+              </T>
+              {order.status === 'delivered' && i.product_id ? (
+                <T variant="small" style={{ color: c.tint, fontWeight: '600' }}>
+                  Rate this item ›
+                </T>
+              ) : null}
+            </View>
+            <T>{formatPaise(i.line_total_paise)}</T>
+          </Row>
+        </Pressable>
       ))}
 
       <Card>
