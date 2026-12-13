@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { unregisterPush } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 
 type Profile = { id: string; full_name: string | null; phone: string | null; is_admin: boolean };
@@ -58,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     },
     async signOut() {
+      await unregisterPush().catch(() => {});
       await supabase.auth.signOut();
     },
   };

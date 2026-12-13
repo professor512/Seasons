@@ -6,6 +6,7 @@ import { Button, Card, Field, Row, Screen, T, useColors } from '@/components/ui'
 import { addressSummary, fetchMyAddresses, saveAddress } from '@/lib/addresses';
 import { toError } from '@/lib/errors';
 import { estimateShipping, formatPaise } from '@/lib/format';
+import { registerForPush } from '@/lib/notifications';
 import { CheckoutCancelled, payForCart } from '@/lib/payments';
 import type { Address } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
@@ -64,6 +65,8 @@ export default function CheckoutScreen() {
       );
       clear();
       router.replace({ pathname: '/orders/[id]', params: { id: orderId } });
+      // Good moment to ask: they just ordered and will want shipping updates.
+      registerForPush({ ask: true }).catch(() => {});
     } catch (e) {
       if (e instanceof CheckoutCancelled) {
         Alert.alert('Payment not completed', 'Your items are held for 30 minutes. You can try again.');
