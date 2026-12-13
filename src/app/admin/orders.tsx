@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 
-import { Button, Card, ErrorView, Loading, Row, Screen, T, useColors } from '@/components/ui';
+import { PickPills } from '@/components/pick-pills';
+import { Button, Card, ErrorView, Field, Loading, Row, Screen, T, useColors } from '@/components/ui';
 import { formatDate, formatPaise, statusLabel } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { Order, OrderStatus } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
 
 const FILTERS: OrderStatus[] = ['paid', 'packed', 'shipped', 'needs_review', 'delivered'];
+const COURIERS = ['Delhivery', 'Blue Dart', 'DTDC', 'India Post', 'Ekart', 'Xpressbees', 'Shadowfax', 'Other'].map((n) => ({ id: n, name: n }));
 const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { paid: 'packed', packed: 'shipped', shipped: 'delivered' };
 
 export default function AdminOrders() {
@@ -22,13 +24,6 @@ export default function AdminOrders() {
     if (err) throw err;
     return rows as Order[];
   });
-
-  async function advance(o: Order) {
-    const next = NEXT[o.status];
-    if (!next) return;
-    await supabase.from('orders').update({ status: next }).eq('id', o.id);
-    reload();
-  }
 
   return (
     <Screen edges={[]}>
@@ -51,25 +46,83 @@ export default function AdminOrders() {
       {error ? <ErrorView error={error} onRetry={reload} /> : null}
       {data?.length === 0 ? <T variant="muted">No orders here.</T> : null}
       {data?.map((o) => (
-        <Card key={o.id}>
-          <Row style={{ justifyContent: 'space-between' }}>
-            <T style={{ fontWeight: '600' }}>#{o.id.slice(0, 8).toUpperCase()}</T>
-            <T variant="price">{formatPaise(o.total_paise)}</T>
-          </Row>
-          <T variant="small">
-            {formatDate(o.created_at)} · {o.shipping_address.name}, {o.shipping_address.city} {o.shipping_address.pincode} ·{' '}
-            {o.shipping_address.phone}
-          </T>
-          {o.order_items?.map((i) => (
-            <T key={i.id} variant="small">
-              {i.quantity} × {i.product_name} ({i.variant_name})
-            </T>
-          ))}
-          {NEXT[o.status] ? (
-            <Button title={`Mark ${statusLabel[NEXT[o.status]!].toLowerCase()}`} variant="secondary" onPress={() => advance(o)} />
-          ) : null}
-        </Card>
+        <OrderCard key={o.id} order={o} onChanged={reload} />
       ))}
     </Screen>
+  );
+}
+
+function OrderCard({ order: o, onChanged }: { order: Order; onChanged: () => void }) {
+  const c = useColors();
+  const next = NEXT[o.status];
+  const [courier, setCourier] = useState<string | null>(o.courier);
+  const [trackingNumber, setTrackingNumber] = useState(o.tracking_number ?? '');
+  const [trackingUrl, setTrackingUrl] = useState(o.tracking_url ?? '');
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const shipping = next === 'shipped';
+
+  async function advance() {
+    if (!next) return;
+    const update: Partial<Order> = { status: next };
+    if (shipping) {
+      const url = trackingUrl.trim();
+      if (!courier || !trackingNumber.trim()) {
+        setErr('Pick a courier and enter the tracking number.');
+        return;
+      }
+      if (url && !/^https?:\/\//i.test(url)) {
+        setErr('The tracking link must start with https://');
+        return;
+      }
+      Object.assign(update, { courier, tracking_number: trackingNumber.trim(), tracking_url: url || null });
+    }
+    setSaving(true);
+    setErr(null);
+    const { error } = await supabase.from('orders').update(update).eq('id', o.id);
+    setSaving(false);
+    if (error) setErr(error.message);
+    else onChanged();
+  }
+
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T style={{ fontWeight: '600' }}>#{o.id.slice(0, 8).toUpperCase()}</T>
+        <T variant="price">{formatPaise(o.total_paise)}</T>
+      </Row>
+      <T variant="small">
+        {formatDate(o.created_at)} · {o.shipping_address.name}, {o.shipping_address.city} {o.shipping_address.pincode} ·{' '}
+        {o.shipping_address.phone}
+      </T>
+      {o.order_items?.map((i) => (
+        <T key={i.id} variant="small">
+          {i.quantity} × {i.product_name} ({i.variant_name})
+        </T>
+      ))}
+      {o.tracking_number ? (
+        <T variant="small">
+          {o.courier} · {o.tracking_number}
+        </T>
+      ) : null}
+      {shipping ? (
+        <>
+          <PickPills label="Courier" options={COURIERS} value={courier} onChange={setCourier} />
+          <Field label="Tracking number" value={trackingNumber} onChangeText={setTrackingNumber} autoCapitalize="characters" />
+          <Field
+            label="Tracking link (optional)"
+            value={trackingUrl}
+            onChangeText={setTrackingUrl}
+            autoCapitalize="none"
+            keyboardType="url"
+            placeholder="https://"
+          />
+        </>
+      ) : null}
+      {err ? <T style={{ color: c.danger }}>{err}</T> : null}
+      {next ? (
+        <Button title={`Mark ${statusLabel[next].toLowerCase()}`} variant="secondary" loading={saving} onPress={advance} />
+      ) : null}
+    </Card>
   );
 }

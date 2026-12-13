@@ -88,5 +88,11 @@ export type Order = {
   razorpay_order_id: string | null;
   created_at: string;
   paid_at: string | null;
+  courier: string | null;
+  tracking_number: string | null;
+  tracking_url: string | null;
   order_items?: OrderItem[];
+  order_events?: OrderEvent[];
 };
+
+export type OrderEvent = { id: number; status: OrderStatus; created_at: string };
