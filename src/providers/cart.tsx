@@ -11,6 +11,8 @@ export type CartLine = {
   variantName: string;
   imageUrl: string | null;
   unitPricePaise: number;
+  /** Price before discount, for showing savings. Optional: older carts don't have it. */
+  mrpPaise?: number | null;
   quantity: number;
 };
 
@@ -18,6 +20,8 @@ type CartState = {
   lines: CartLine[];
   count: number;
   subtotalPaise: number;
+  /** Sum of MRPs (or prices where there is no MRP), for the "you save" line. */
+  mrpTotalPaise: number;
   add: (line: Omit<CartLine, 'quantity'>, quantity?: number) => void;
   setQuantity: (variantId: string, quantity: number) => void;
   remove: (variantId: string) => void;
@@ -105,6 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     lines,
     count: lines.reduce((n, l) => n + l.quantity, 0),
     subtotalPaise: lines.reduce((n, l) => n + l.unitPricePaise * l.quantity, 0),
+    mrpTotalPaise: lines.reduce((n, l) => n + Math.max(l.mrpPaise ?? 0, l.unitPricePaise) * l.quantity, 0),
     add(line, quantity = 1) {
       update((prev) => mergeLines(prev, [{ ...line, quantity: Math.min(MAX_QTY, quantity) }]));
     },
