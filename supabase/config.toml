@@ -26,3 +26,8 @@ verify_jwt = true
 # verifies Razorpay's HMAC signature instead.
 [functions.razorpay-webhook]
 verify_jwt = false
+
+# Called by a database trigger, which authenticates with the x-notify-secret
+# header (NOTIFY_SECRET) instead of a user JWT.
+[functions.notify-order]
+verify_jwt = false

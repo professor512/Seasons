@@ -104,6 +104,39 @@ The admin dashboard also runs in a browser with `npm run web`. Checkout is mobil
 
 Before releasing, change `ios.bundleIdentifier` and `android.package` in `app.json` from `com.example.seasons` to your own identifiers.
 
+### 4. Push notifications (order updates)
+
+Customers get a notification when their order is confirmed, packed, shipped and
+delivered. Notifications go through Expo's free push service, which uses Firebase
+on Android and Apple's service on iOS.
+
+1. Link the app to a free Expo account (adds `extra.eas.projectId` to `app.json`):
+   ```bash
+   npx eas-cli login
+   npx eas-cli init
+   ```
+2. Android: in the [Firebase console](https://console.firebase.google.com) create a
+   project, add an Android app with package `com.example.seasons`, and download
+   `google-services.json` to the project root. Add
+   `"googleServicesFile": "./google-services.json"` under `expo.android` in `app.json`.
+   Then in Firebase, Project settings → Service accounts → Generate new private key,
+   and upload that file with `npx eas-cli credentials` → Android → Google Service
+   Account → Push Notifications (FCM V1).
+3. Supabase: pick any long random string as the notify secret, then
+   ```bash
+   npx supabase secrets set NOTIFY_SECRET=<random string>
+   npx supabase functions deploy notify-order
+   ```
+   and in the dashboard SQL editor run once:
+   ```sql
+   select vault.create_secret('https://<project-ref>.supabase.co', 'project_url');
+   select vault.create_secret('<same random string>', 'notify_secret');
+   ```
+4. Rebuild the app (`npx expo run:android`), since this adds a native module.
+
+The app asks for permission right after the first successful order, or from
+Account → Order notifications.
+
 ## Checks
 
 ```sh
