@@ -32,6 +32,7 @@ export default function AdminHome() {
       <Button title="Seasons" variant="secondary" onPress={() => router.push('/admin/seasons')} />
       <Button title="Categories" variant="secondary" onPress={() => router.push('/admin/categories')} />
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />
+      <Button title="Coupons" variant="secondary" onPress={() => router.push('/admin/coupons')} />
       <Button title="Orders" variant="secondary" onPress={() => router.push('/admin/orders')} />
     </Screen>
   );

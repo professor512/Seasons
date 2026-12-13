@@ -8,6 +8,7 @@ export async function payForCart(
   _items: CheckoutItem[],
   _address: Address,
   _prefill: { email?: string; contact?: string; name?: string },
+  _coupon?: string | null,
 ): Promise<string> {
   throw new Error('Checkout is available in the Android and iOS apps.');
 }

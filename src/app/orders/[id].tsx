@@ -83,6 +83,12 @@ export default function OrderScreen() {
           <T variant="muted">Shipping</T>
           <T>{order.shipping_paise === 0 ? 'Free' : formatPaise(order.shipping_paise)}</T>
         </Row>
+        {order.discount_paise > 0 ? (
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T variant="muted">Coupon {order.coupon_code}</T>
+            <T>− {formatPaise(order.discount_paise)}</T>
+          </Row>
+        ) : null}
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="heading">Total</T>
           <T variant="heading">{formatPaise(order.total_paise)}</T>

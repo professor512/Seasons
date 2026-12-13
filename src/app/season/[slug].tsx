@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChipRow } from '@/components/chips';
 import { ProductGrid } from '@/components/product-card';
+import { RemindMeButton } from '@/components/remind-me-button';
 import { Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
 import { MaxContentWidth } from '@/constants/theme';
 import { fetchSeason, fetchSeasonProducts } from '@/lib/catalog';
@@ -18,14 +19,15 @@ export default function SeasonScreen() {
   const { data, error, loading, reload } = useAsync(`season:${slug}`, async () => {
     const season = await fetchSeason(slug);
     if (!season) return null;
-    return { season, products: await fetchSeasonProducts(season.id) };
+    const upcoming = new Date(season.starts_at).getTime() > Date.now();
+    return { season, upcoming, products: await fetchSeasonProducts(season.id) };
   });
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorView error={error} onRetry={reload} />;
   if (!data) return <Empty title="This season isn't available" />;
 
-  const { season } = data;
+  const { season, upcoming } = data;
   const products = sortProducts(data.products, sort);
 
   return (
@@ -35,11 +37,22 @@ export default function SeasonScreen() {
         <View style={[styles.blob, { right: -50, top: -60 }]} />
         <Text style={styles.title}>{season.name}</Text>
         {season.tagline ? <Text style={styles.tagline}>{season.tagline}</Text> : null}
-        <View style={styles.pill}>
-          <Text style={[styles.pillText, { color: season.accent_color }]}>
-            Ends in {daysUntil(season.ends_at)} days
-          </Text>
-        </View>
+        {upcoming ? (
+          <View style={{ gap: 10 }}>
+            <View style={styles.pill}>
+              <Text style={[styles.pillText, { color: season.accent_color }]}>
+                Starts in {daysUntil(season.starts_at)} days
+              </Text>
+            </View>
+            <RemindMeButton seasonId={season.id} color={season.accent_color} inverted />
+          </View>
+        ) : (
+          <View style={styles.pill}>
+            <Text style={[styles.pillText, { color: season.accent_color }]}>
+              Ends in {daysUntil(season.ends_at)} days
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.inner}>
@@ -48,7 +61,13 @@ export default function SeasonScreen() {
         </View>
         <ChipRow options={SORT_OPTIONS} value={sort} onChange={setSort} />
         <View style={{ paddingHorizontal: 16 }}>
-          {products.length === 0 ? <Empty title="No products yet" /> : <ProductGrid products={products} />}
+          {products.length === 0 ? (
+            <Empty title={upcoming ? 'The collection launches soon' : 'No products yet'}>
+              {upcoming ? <T variant="muted">Tap Remind me and we will let you know when it goes live.</T> : null}
+            </Empty>
+          ) : (
+            <ProductGrid products={products} />
+          )}
         </View>
       </View>
     </ScrollView>

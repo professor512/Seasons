@@ -127,6 +127,7 @@ on Android and Apple's service on iOS.
    npx supabase secrets set NOTIFY_SECRET=<random string>
    npx supabase functions deploy notify-order
    npx supabase functions deploy notify-restock
+   npx supabase functions deploy notify-season
    ```
    and in the dashboard SQL editor run once:
    ```sql
