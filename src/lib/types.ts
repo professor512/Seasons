@@ -44,6 +44,8 @@ export type Product = {
   available_from: string | null;
   available_until: string | null;
   is_published: boolean;
+  rating_avg: number | null;
+  rating_count: number;
   product_variants?: Variant[];
 };
 
@@ -69,6 +71,8 @@ export type Address = {
 
 export type OrderItem = {
   id: string;
+  product_id: string | null;
+  variant_id: string | null;
   product_name: string;
   variant_name: string;
   image_url: string | null;
@@ -126,4 +130,28 @@ export type OrderRequest = {
   restocked: boolean;
   created_at: string;
   resolved_at: string | null;
+};
+
+export type Review = {
+  id: string;
+  product_id: string;
+  user_id: string;
+  rating: number;
+  body: string | null;
+  author_name: string;
+  is_hidden: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Question = {
+  id: string;
+  product_id: string;
+  user_id: string;
+  question: string;
+  answer: string | null;
+  author_name: string;
+  is_hidden: boolean;
+  answered_at: string | null;
+  created_at: string;
 };
