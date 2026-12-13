@@ -4,6 +4,7 @@ import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { Button, Card, Field, Row, Screen, T, useColors } from '@/components/ui';
 import { previewCoupon, type AppliedCoupon } from '@/lib/coupons';
+import { checkPincode, etaText, isPincode } from '@/lib/delivery';
 import { addressSummary, fetchMyAddresses, saveAddress } from '@/lib/addresses';
 import { toError } from '@/lib/errors';
 import { estimateShipping, formatPaise } from '@/lib/format';
@@ -65,6 +66,12 @@ export default function CheckoutScreen() {
   const selectedId = choice ?? saved[0]?.id ?? 'new';
   const selectedSaved = saved.find((a) => a.id === selectedId);
   const address: Address = selectedSaved ?? form;
+
+  const pin = address.pincode;
+  const { data: delivery } = useAsync(`delivery:${pin}`, async () =>
+    isPincode(pin) ? { check: await checkPincode(pin), at: Date.now() } : null,
+  );
+  const undeliverable = !!delivery && delivery.check.valid && !delivery.check.serviceable;
 
   const set = (k: keyof Address) => (v: string) => setForm((a) => ({ ...a, [k]: v }));
 
@@ -150,6 +157,10 @@ export default function CheckoutScreen() {
         </View>
       ) : null}
 
+      {delivery ? (
+        <T style={{ fontWeight: '600', color: undeliverable ? c.danger : c.success }}>{etaText(delivery.check, delivery.at)}</T>
+      ) : null}
+
       <T variant="heading">Coupon</T>
       {coupon ? (
         <Card>
@@ -205,7 +216,7 @@ export default function CheckoutScreen() {
       </Card>
 
       {error ? <T style={{ color: c.danger }}>{error}</T> : null}
-      <Button title="Pay with Razorpay" loading={busy} disabled={lines.length === 0} onPress={pay} />
+      <Button title="Pay with Razorpay" loading={busy} disabled={lines.length === 0 || undeliverable} onPress={pay} />
       <T variant="small">UPI, cards, netbanking and wallets accepted.</T>
     </Screen>
   );

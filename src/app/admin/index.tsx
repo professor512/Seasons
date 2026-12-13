@@ -43,6 +43,7 @@ export default function AdminHome() {
       <Button title="Categories" variant="secondary" onPress={() => router.push('/admin/categories')} />
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />
       <Button title="Coupons" variant="secondary" onPress={() => router.push('/admin/coupons')} />
+      <Button title="Delivery areas" variant="secondary" onPress={() => router.push('/admin/delivery')} />
       <Button title="Orders" variant="secondary" onPress={() => router.push('/admin/orders')} />
       <Button
         title={data?.requests ? `Cancel & return requests (${data.requests})` : 'Cancel & return requests'}
