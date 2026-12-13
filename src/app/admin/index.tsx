@@ -39,6 +39,7 @@ export default function AdminHome() {
       <Button title="Seasons" variant="secondary" onPress={() => router.push('/admin/seasons')} />
       <Button title="Categories" variant="secondary" onPress={() => router.push('/admin/categories')} />
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />
+      <Button title="Bulk upload (CSV)" variant="secondary" onPress={() => router.push('/admin/import')} />
       <Button
         title={data?.lowStock ? `Low stock (${data.lowStock})` : 'Low stock'}
         variant="secondary"
