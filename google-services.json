@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "161508886208",
+    "project_id": "seasons-shop",
+    "storage_bucket": "seasons-shop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:161508886208:android:19f1b64bbd8e5702e54f25",
+        "android_client_info": {
+          "package_name": "com.example.seasons"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTS4z-DvdEltnecYFmvMHJW4HBTCvgrEo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
