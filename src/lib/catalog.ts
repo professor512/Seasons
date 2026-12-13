@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type { Category, Order, Product, Season } from './types';
 
-const PRODUCT_FIELDS = '*, product_variants(*)';
+export const PRODUCT_FIELDS = '*, product_variants(*)';
 
 /** Seasons that are on now, and published seasons that start in the future. */
 export async function fetchSeasons(): Promise<{ current: Season[]; upcoming: Season[] }> {
@@ -67,16 +67,6 @@ export async function fetchCategoryProducts(categoryId: string): Promise<Product
     .select(PRODUCT_FIELDS)
     .eq('category_id', categoryId)
     .order('created_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as Product[];
-}
-
-export async function searchProducts(query: string): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from('products')
-    .select(PRODUCT_FIELDS)
-    .ilike('name', `%${query.replace(/[%_]/g, '')}%`)
-    .limit(30);
   if (error) throw error;
   return (data ?? []) as Product[];
 }

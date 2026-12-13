@@ -17,6 +17,7 @@ import { MaxContentWidth } from '@/constants/theme';
 import { fetchProduct, fetchSeasonProducts, productPrice } from '@/lib/catalog';
 import { toError } from '@/lib/errors';
 import { registerForPush } from '@/lib/notifications';
+import { recordView } from '@/lib/recent';
 import { fetchMyStockAlerts, setStockAlert } from '@/lib/stock-alerts';
 import { useAsync } from '@/lib/use-async';
 import { useAuth } from '@/providers/auth';
@@ -36,6 +37,7 @@ export default function ProductScreen() {
 
   const { data, error, loading, reload } = useAsync(`product:${id}`, async () => {
     const product = await fetchProduct(id);
+    if (product) recordView(product.id).catch(() => {});
     const related = product?.season_id
       ? (await fetchSeasonProducts(product.season_id)).filter((p) => p.id !== product.id).slice(0, 10)
       : [];
