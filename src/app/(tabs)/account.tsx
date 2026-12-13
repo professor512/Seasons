@@ -26,6 +26,7 @@ export default function AccountScreen() {
         <T style={{ fontWeight: '600' }}>{session.user.email}</T>
       </Card>
       <Button title="My orders" variant="secondary" onPress={() => router.push('/orders')} />
+      <Button title="My wishlist" variant="secondary" onPress={() => router.push('/wishlist')} />
       {Platform.OS !== 'web' ? (
         <Button title="Order notifications" variant="secondary" onPress={turnOnNotifications} />
       ) : null}

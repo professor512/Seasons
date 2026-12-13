@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DiscountBadge, discountPercent, PriceTag } from '@/components/price';
 import { ProductImage, T, useColors } from '@/components/ui';
+import { WishlistButton } from '@/components/wishlist-button';
 import { totalStock } from '@/lib/catalog';
 import type { Product } from '@/lib/types';
 
@@ -25,10 +26,11 @@ export function ProductCard({ product, width }: { product: Product; width?: numb
           <DiscountBadge percent={off} />
         </View>
         {stock === 0 ? (
-          <View style={[styles.soldOut, { backgroundColor: 'rgba(0,0,0,0.45)' }]}>
+          <View pointerEvents="none" style={[styles.soldOut, { backgroundColor: 'rgba(0,0,0,0.45)' }]}>
             <T style={{ color: '#fff', fontWeight: '700' }}>Sold out</T>
           </View>
         ) : null}
+        <WishlistButton productId={product.id} size={16} style={styles.heart} />
       </View>
       <View style={styles.body}>
         <T numberOfLines={2} style={{ fontSize: 14, fontWeight: '500', minHeight: 38 }}>
@@ -62,6 +64,7 @@ export function ProductGrid({ products }: { products: Product[] }) {
 
 const styles = StyleSheet.create({
   card: { gap: 6 },
+  heart: { position: 'absolute', top: 6, right: 6 },
   badgeSlot: { position: 'absolute', top: 8, left: 8 },
   soldOut: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   body: { gap: 4, paddingHorizontal: 2 },

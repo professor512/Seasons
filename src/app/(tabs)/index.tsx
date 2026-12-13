@@ -39,6 +39,9 @@ export default function HomeScreen() {
       {/* Top bar */}
       <View style={[styles.topBar, { borderBottomColor: c.border }]}>
         <T style={{ fontSize: 22, fontWeight: '800', color: c.tint, flex: 1 }}>{Brand.name}</T>
+        <Pressable onPress={() => router.push('/wishlist')} hitSlop={10} accessibilityLabel="Wishlist">
+          <Icon ios="heart" android="favorite" size={26} color={c.text} />
+        </Pressable>
         <Pressable onPress={() => router.navigate('/cart')} hitSlop={10} accessibilityLabel="Cart">
           <Icon ios="bag" android="shopping_bag" size={26} color={c.text} />
           {count > 0 ? (
@@ -141,6 +144,7 @@ const styles = StyleSheet.create({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 18,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,

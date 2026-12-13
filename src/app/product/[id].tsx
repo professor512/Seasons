@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BottomBar } from '@/components/bottom-bar';
 import { Icon } from '@/components/icon';
@@ -8,8 +8,12 @@ import { ImageCarousel } from '@/components/image-carousel';
 import { PriceTag } from '@/components/price';
 import { ProductRow } from '@/components/product-row';
 import { Button, Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
+import { WishlistButton } from '@/components/wishlist-button';
 import { MaxContentWidth } from '@/constants/theme';
 import { fetchProduct, fetchSeasonProducts, productPrice } from '@/lib/catalog';
+import { toError } from '@/lib/errors';
+import { registerForPush } from '@/lib/notifications';
+import { fetchMyStockAlerts, setStockAlert } from '@/lib/stock-alerts';
 import { useAsync } from '@/lib/use-async';
 import { useAuth } from '@/providers/auth';
 import { useCart } from '@/providers/cart';
@@ -21,6 +25,10 @@ export default function ProductScreen() {
   const { add } = useCart();
   const [selected, setSelected] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
+  const userId = session?.user.id;
+  const { data: savedAlerts } = useAsync(`stock-alerts:${userId ?? 'guest'}`, fetchMyStockAlerts);
+  const [alertChanges, setAlertChanges] = useState<Record<string, boolean>>({});
+  const [alertBusy, setAlertBusy] = useState(false);
 
   const { data, error, loading, reload } = useAsync(`product:${id}`, async () => {
     const product = await fetchProduct(id);
@@ -40,6 +48,29 @@ export default function ProductScreen() {
   const price = productPrice(product, variant?.id);
   const inStock = !!variant && variant.stock > 0;
 
+  const alertOn = !!variant && (alertChanges[variant.id] ?? (savedAlerts ?? []).includes(variant.id));
+
+  async function toggleAlert() {
+    if (!variant) return;
+    if (!userId) {
+      router.push('/sign-in');
+      return;
+    }
+    const on = !alertOn;
+    setAlertBusy(true);
+    try {
+      await setStockAlert(userId, variant.id, on);
+      setAlertChanges((prev) => ({ ...prev, [variant.id]: on }));
+      if (on && !(await registerForPush({ ask: true }).catch(() => false))) {
+        Alert.alert('Turn on notifications', "Allow notifications for Seasons so we can tell you when it's back.");
+      }
+    } catch (e) {
+      Alert.alert('Something went wrong', toError(e).message);
+    } finally {
+      setAlertBusy(false);
+    }
+  }
+
   function addToCart() {
     if (!variant) return;
     add({
@@ -58,7 +89,10 @@ export default function ProductScreen() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <Stack.Screen options={{ title: '' }} />
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
-        <ImageCarousel urls={product.image_urls} />
+        <View>
+          <ImageCarousel urls={product.image_urls} />
+          <WishlistButton productId={product.id} size={22} style={{ position: 'absolute', top: 12, right: 12 }} />
+        </View>
 
         <View style={styles.inner}>
           <View style={styles.section}>
@@ -77,7 +111,6 @@ export default function ProductScreen() {
                   return (
                     <Pressable
                       key={v.id}
-                      disabled={out}
                       onPress={() => {
                         setSelected(v.id);
                         setAdded(false);
@@ -143,7 +176,13 @@ export default function ProductScreen() {
             />
           </>
         ) : (
-          <Button title="Sold out" disabled style={{ flex: 1 }} onPress={() => {}} />
+          <Button
+            title={alertOn ? "We'll notify you · Cancel" : 'Notify me when available'}
+            variant={alertOn ? 'secondary' : 'primary'}
+            loading={alertBusy}
+            style={{ flex: 1 }}
+            onPress={toggleAlert}
+          />
         )}
       </BottomBar>
     </View>
