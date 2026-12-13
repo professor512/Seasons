@@ -20,7 +20,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.example.seasons"
+      "package": "com.example.seasons",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "single",
@@ -54,6 +55,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "990d2686-1283-43e5-b86b-5cc80e63124b"
+      }
+    },
+    "owner": "worksforkaran"
   }
 }
