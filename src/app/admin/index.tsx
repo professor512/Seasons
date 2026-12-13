@@ -21,11 +21,8 @@ async function loadStats() {
     .from('product_questions')
     .select('id', { count: 'exact', head: true })
     .is('answer', null);
-  const { count: lowStock } = await supabase
-    .from('product_variants')
-    .select('id', { count: 'exact', head: true })
-    .lte('stock', 5);
-  return { paid, review, requests: requests.count ?? 0, questions: questions ?? 0, lowStock: lowStock ?? 0 };
+  const { data: lowStock } = await supabase.rpc('low_stock_variants');
+  return { paid, review, requests: requests.count ?? 0, questions: questions ?? 0, lowStock: lowStock?.length ?? 0 };
 }
 
 export default function AdminHome() {
@@ -42,9 +39,15 @@ export default function AdminHome() {
       <Button title="Seasons" variant="secondary" onPress={() => router.push('/admin/seasons')} />
       <Button title="Categories" variant="secondary" onPress={() => router.push('/admin/categories')} />
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />
+      <Button
+        title={data?.lowStock ? `Low stock (${data.lowStock})` : 'Low stock'}
+        variant="secondary"
+        onPress={() => router.push('/admin/low-stock')}
+      />
       <Button title="Coupons" variant="secondary" onPress={() => router.push('/admin/coupons')} />
       <Button title="Delivery areas" variant="secondary" onPress={() => router.push('/admin/delivery')} />
       <Button title="Orders" variant="secondary" onPress={() => router.push('/admin/orders')} />
+      <Button title="Customers" variant="secondary" onPress={() => router.push('/admin/customers')} />
       <Button
         title={data?.requests ? `Cancel & return requests (${data.requests})` : 'Cancel & return requests'}
         variant="secondary"

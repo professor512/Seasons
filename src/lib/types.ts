@@ -28,6 +28,8 @@ export type Variant = {
   sku: string | null;
   price_paise: number | null;
   stock: number;
+  /** Alert admins when stock drops to this or below. */
+  low_stock_threshold?: number;
   sort_order: number;
 };
 

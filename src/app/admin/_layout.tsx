@@ -24,6 +24,8 @@ export default function AdminLayout() {
       <Stack.Screen name="feedback" options={{ title: 'Reviews & questions' }} />
       <Stack.Screen name="delivery" options={{ title: 'Delivery areas' }} />
       <Stack.Screen name="orders" options={{ title: 'Orders' }} />
+      <Stack.Screen name="low-stock" options={{ title: 'Low stock' }} />
+      <Stack.Screen name="customers" options={{ title: 'Customers' }} />
     </Stack>
   );
 }

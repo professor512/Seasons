@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Pressable } from 'react-native';
+import { Alert, Pressable } from 'react-native';
 
 import { PickPills } from '@/components/pick-pills';
 import { Button, Card, ErrorView, Field, Loading, Row, Screen, T, useColors } from '@/components/ui';
+import { toError } from '@/lib/errors';
 import { formatDate, formatPaise, statusLabel } from '@/lib/format';
+import { printPackingSlips } from '@/lib/packing-slip';
 import { supabase } from '@/lib/supabase';
 import type { Order, OrderStatus } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
@@ -45,11 +47,18 @@ export default function AdminOrders() {
       {loading && !data ? <Loading /> : null}
       {error ? <ErrorView error={error} onRetry={reload} /> : null}
       {data?.length === 0 ? <T variant="muted">No orders here.</T> : null}
+      {data?.length && (filter === 'paid' || filter === 'packed') ? (
+        <Button title={`Print packing slips (${data.length})`} onPress={() => printSlips(data)} />
+      ) : null}
       {data?.map((o) => (
         <OrderCard key={o.id} order={o} onChanged={reload} />
       ))}
     </Screen>
   );
+}
+
+function printSlips(orders: Order[]) {
+  printPackingSlips(orders).catch((e) => Alert.alert('Could not print', toError(e).message));
 }
 
 function OrderCard({ order: o, onChanged }: { order: Order; onChanged: () => void }) {
@@ -123,6 +132,7 @@ function OrderCard({ order: o, onChanged }: { order: Order; onChanged: () => voi
         </>
       ) : null}
       {err ? <T style={{ color: c.danger }}>{err}</T> : null}
+      <Button title="Packing slip" variant="secondary" onPress={() => printSlips([o])} />
       {next ? (
         <Button title={`Mark ${statusLabel[next].toLowerCase()}`} variant="secondary" loading={saving} onPress={advance} />
       ) : null}
