@@ -27,9 +27,10 @@ export async function payForCart(
   items: CheckoutItem[],
   address: Address,
   prefill: { email?: string; contact?: string; name?: string },
+  coupon?: string | null,
 ): Promise<string> {
   const { data, error } = await supabase.functions.invoke<CreateOrderResponse>('create-order', {
-    body: { items, address },
+    body: { items, address, coupon: coupon ?? null },
   });
   if (error || !data) throw new Error(await functionErrorMessage(error, 'Could not start checkout.'));
 

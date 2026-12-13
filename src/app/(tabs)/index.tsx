@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategoryGrid } from '@/components/category-grid';
 import { HeroCarousel } from '@/components/hero-carousel';
 import { Icon } from '@/components/icon';
+import { RemindMeButton } from '@/components/remind-me-button';
 import { discountPercent } from '@/components/price';
 import { ProductRow } from '@/components/product-row';
 import { SeasonChips } from '@/components/season-chips';
@@ -113,9 +114,11 @@ export default function HomeScreen() {
                       <T style={{ fontWeight: '700' }}>{s.name}</T>
                       {s.tagline ? <T variant="small">{s.tagline}</T> : null}
                     </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <T style={{ fontWeight: '700', color: s.accent_color }}>{daysUntil(s.starts_at)} days</T>
-                      <T variant="small">{formatDate(s.starts_at)}</T>
+                    <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                      <T style={{ fontWeight: '700', color: s.accent_color }}>
+                        {daysUntil(s.starts_at)} days · {formatDate(s.starts_at)}
+                      </T>
+                      <RemindMeButton seasonId={s.id} color={s.accent_color} />
                     </View>
                   </View>
                 ))}

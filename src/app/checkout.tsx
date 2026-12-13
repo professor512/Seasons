@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { Button, Card, Field, Row, Screen, T, useColors } from '@/components/ui';
+import { previewCoupon, type AppliedCoupon } from '@/lib/coupons';
 import { addressSummary, fetchMyAddresses, saveAddress } from '@/lib/addresses';
 import { toError } from '@/lib/errors';
 import { estimateShipping, formatPaise } from '@/lib/format';
@@ -38,6 +39,28 @@ export default function CheckoutScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const shipping = estimateShipping(subtotalPaise);
+  const [couponInput, setCouponInput] = useState('');
+  const [applied, setApplied] = useState<AppliedCoupon | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  // A discount was worked out for a cart total; if the cart changed, it no longer applies.
+  const coupon = applied && applied.subtotal === subtotalPaise ? applied : null;
+  const discount = coupon?.discount_paise ?? 0;
+
+  async function applyCoupon() {
+    const code = couponInput.trim();
+    if (!code) return;
+    setChecking(true);
+    setCouponError(null);
+    try {
+      setApplied(await previewCoupon(code, subtotalPaise));
+    } catch (e) {
+      setApplied(null);
+      setCouponError(toError(e).message);
+    } finally {
+      setChecking(false);
+    }
+  }
 
   const selectedId = choice ?? saved[0]?.id ?? 'new';
   const selectedSaved = saved.find((a) => a.id === selectedId);
@@ -62,6 +85,7 @@ export default function CheckoutScreen() {
         lines.map((l) => ({ variant_id: l.variantId, quantity: l.quantity })),
         address,
         { email: session?.user.email, contact: address.phone, name: address.name },
+        coupon?.code,
       );
       clear();
       router.replace({ pathname: '/orders/[id]', params: { id: orderId } });
@@ -126,6 +150,39 @@ export default function CheckoutScreen() {
         </View>
       ) : null}
 
+      <T variant="heading">Coupon</T>
+      {coupon ? (
+        <Card>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={{ flex: 1 }}>
+              <T style={{ fontWeight: '700', color: c.success }}>{coupon.code} applied</T>
+              <T variant="small">{coupon.description ?? `You save ${formatPaise(discount)}`}</T>
+            </View>
+            <Pressable
+              onPress={() => {
+                setApplied(null);
+                setCouponInput('');
+              }}
+              hitSlop={8}>
+              <T style={{ color: c.danger, fontWeight: '600' }}>Remove</T>
+            </Pressable>
+          </Row>
+        </Card>
+      ) : (
+        <Row style={{ alignItems: 'flex-end' }}>
+          <Field
+            label="Have a coupon code?"
+            value={couponInput}
+            onChangeText={(t) => setCouponInput(t.toUpperCase())}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            style={{ flex: 1 }}
+          />
+          <Button title="Apply" variant="secondary" loading={checking} disabled={!couponInput.trim()} onPress={applyCoupon} />
+        </Row>
+      )}
+      {couponError ? <T style={{ color: c.danger }}>{couponError}</T> : null}
+
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="muted">Items ({lines.length})</T>
@@ -135,9 +192,15 @@ export default function CheckoutScreen() {
           <T variant="muted">Shipping</T>
           <T>{shipping === 0 ? 'Free' : formatPaise(shipping)}</T>
         </Row>
+        {discount > 0 ? (
+          <Row style={{ justifyContent: 'space-between' }}>
+            <T variant="muted">Coupon discount</T>
+            <T style={{ color: c.success }}>− {formatPaise(discount)}</T>
+          </Row>
+        ) : null}
         <Row style={{ justifyContent: 'space-between' }}>
           <T variant="heading">To pay</T>
-          <T variant="heading">{formatPaise(subtotalPaise + shipping)}</T>
+          <T variant="heading">{formatPaise(subtotalPaise - discount + shipping)}</T>
         </Row>
       </Card>
 

@@ -15,6 +15,7 @@ type Body = {
     state: string;
     pincode: string;
   };
+  coupon?: string | null;
 };
 
 Deno.serve(async (req) => {
@@ -39,6 +40,7 @@ Deno.serve(async (req) => {
     p_user_id: user.id,
     p_items: body.items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })),
     p_address: body.address,
+    p_coupon: typeof body.coupon === 'string' && body.coupon.trim() ? body.coupon.trim() : null,
   });
   if (error) {
     // P0001 errors are friendly messages such as "Only 2 left of ...".

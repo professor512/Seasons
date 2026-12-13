@@ -9,6 +9,8 @@ export type InvoiceOrder = {
   paid_at: string;
   subtotal_paise: number;
   shipping_paise: number;
+  discount_paise?: number;
+  coupon_code?: string | null;
   total_paise: number;
   shipping_address: { name: string; phone: string; line1: string; line2?: string | null; city: string; state: string; pincode: string };
   order_items: { product_name: string; variant_name: string; quantity: number; unit_price_paise: number; gst_rate: number; line_total_paise: number }[];
@@ -40,9 +42,16 @@ export function invoiceLines(order: InvoiceOrder): Line[] {
     const taxable = Math.round(total / (1 + rate / 100));
     return { name, qty, rate, taxable, tax: total - taxable, total };
   };
-  const lines = order.order_items.map((i) =>
-    split(`${i.product_name} (${i.variant_name})`, i.quantity, Number(i.gst_rate), i.line_total_paise),
-  );
+  // A coupon discount is spread over the items in proportion to their value,
+  // since GST is charged on the price actually paid.
+  const discount = order.discount_paise ?? 0;
+  const itemsTotal = order.order_items.reduce((s, i) => s + i.line_total_paise, 0);
+  let left = discount;
+  const lines = order.order_items.map((i, k) => {
+    const share = k === order.order_items.length - 1 ? left : Math.round((discount * i.line_total_paise) / (itemsTotal || 1));
+    left -= share;
+    return split(`${i.product_name} (${i.variant_name})`, i.quantity, Number(i.gst_rate), i.line_total_paise - share);
+  });
   if (order.shipping_paise > 0) lines.push(split('Shipping', 1, SHIPPING_GST, order.shipping_paise));
   return lines;
 }
@@ -130,7 +139,11 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
 
   const taxable = lines.reduce((s, l) => s + l.taxable, 0);
   const tax = lines.reduce((s, l) => s + l.tax, 0);
-  const summary: [string, string][] = [['Taxable value', rs(taxable)]];
+  const summary: [string, string][] = [];
+  if (order.discount_paise) {
+    summary.push([`Coupon ${order.coupon_code ?? ''} (included above)`, '- ' + rs(order.discount_paise)]);
+  }
+  summary.push(['Taxable value', rs(taxable)]);
   if (intra) {
     const cgst = Math.floor(tax / 2);
     summary.push(['CGST', rs(cgst)], ['SGST', rs(tax - cgst)]);
@@ -138,12 +151,12 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
     summary.push(['IGST', rs(tax)]);
   }
   for (const [k, v] of summary) {
-    text(k, 380, 10, font, grey);
+    text(k, 300, 10, font, grey);
     right(v, 555);
     y -= 15;
   }
   y -= 4;
-  text('Total paid', 380, 12, bold);
+  text('Total paid', 300, 12, bold);
   right(rs(order.total_paise), 555, 12, bold);
 
   y = 60;

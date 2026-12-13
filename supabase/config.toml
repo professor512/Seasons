@@ -34,3 +34,6 @@ verify_jwt = false
 
 [functions.notify-restock]
 verify_jwt = false
+
+[functions.notify-season]
+verify_jwt = false

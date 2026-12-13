@@ -92,8 +92,24 @@ export type Order = {
   tracking_number: string | null;
   tracking_url: string | null;
   invoice_number: string | null;
+  coupon_code: string | null;
+  discount_paise: number;
   order_items?: OrderItem[];
   order_events?: OrderEvent[];
 };
 
 export type OrderEvent = { id: number; status: OrderStatus; created_at: string };
+
+export type Coupon = {
+  code: string;
+  description: string | null;
+  kind: 'percent' | 'flat';
+  value: number;
+  max_discount_paise: number | null;
+  min_order_paise: number;
+  starts_at: string;
+  ends_at: string | null;
+  usage_limit: number | null;
+  per_user_limit: number;
+  is_active: boolean;
+};
