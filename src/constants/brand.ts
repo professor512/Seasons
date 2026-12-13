@@ -14,4 +14,6 @@ export const Brand = {
   primaryDark: '#FB923C',
   /** Shown on the Razorpay payment sheet. */
   paymentDescription: 'Seasonal goods order',
+  /** Printed as the sender ("From") on packing slips. Leave empty to skip it. */
+  returnAddress: '',
 } as const;

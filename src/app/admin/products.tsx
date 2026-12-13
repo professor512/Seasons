@@ -86,7 +86,7 @@ export default function AdminProducts() {
                 <Pressable onPress={() => adjustStock(v, -1)} hitSlop={8}>
                   <T style={{ fontSize: 18, color: c.tint }}>−</T>
                 </Pressable>
-                <T style={{ minWidth: 36, textAlign: 'center', color: v.stock <= 5 ? c.danger : c.text }}>
+                <T style={{ minWidth: 36, textAlign: 'center', color: v.stock <= (v.low_stock_threshold ?? 5) ? c.danger : c.text }}>
                   {v.stock}
                 </T>
                 <Pressable onPress={() => adjustStock(v, +10)} hitSlop={8}>
