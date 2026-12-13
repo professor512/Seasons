@@ -7,6 +7,8 @@ import { toError } from '@/lib/errors';
 
 import { Button, Field, ProductImage, Row, Screen, T, useColors } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
+import { PickPills } from '@/components/pick-pills';
+import { fetchCategories } from '@/lib/catalog';
 import type { Season } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
 
@@ -18,7 +20,9 @@ export default function NewProduct() {
     const { data } = await supabase.from('seasons').select('*').order('starts_at', { ascending: false });
     return (data ?? []) as Season[];
   });
+  const { data: categories } = useAsync('admin-category-picker', fetchCategories);
   const [seasonId, setSeasonId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
   const [f, setF] = useState({ name: '', description: '', price: '', mrp: '', gst: '18', image: '', variants: 'Standard', stock: '0' });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -51,6 +55,7 @@ export default function NewProduct() {
         name: f.name,
         description: f.description || null,
         season_id: seasonId,
+        category_id: categoryId,
         price_paise: price,
         mrp_paise: f.mrp ? rupeesToPaise(f.mrp) : null,
         gst_rate: parseFloat(f.gst) || 18,
@@ -92,6 +97,7 @@ export default function NewProduct() {
           </Pressable>
         ))}
       </Row>
+      <PickPills label="Category" options={categories ?? []} value={categoryId} onChange={setCategoryId} noneLabel="None" />
       <Field label="Name" value={f.name} onChangeText={(name) => setF({ ...f, name })} />
       <Field label="Description" value={f.description} onChangeText={(description) => setF({ ...f, description })} multiline />
       <Row>

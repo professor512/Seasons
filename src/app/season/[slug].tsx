@@ -3,41 +3,13 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ChipRow } from '@/components/chips';
-import { discountPercent } from '@/components/price';
 import { ProductGrid } from '@/components/product-card';
 import { Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
 import { MaxContentWidth } from '@/constants/theme';
-import { fetchSeason, fetchSeasonProducts, totalStock } from '@/lib/catalog';
+import { fetchSeason, fetchSeasonProducts } from '@/lib/catalog';
 import { daysUntil } from '@/lib/format';
-import type { Product } from '@/lib/types';
+import { SORT_OPTIONS, sortProducts, type SortKey } from '@/lib/sort';
 import { useAsync } from '@/lib/use-async';
-
-type SortKey = 'popular' | 'low' | 'high' | 'discount';
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'popular', label: 'Recommended' },
-  { key: 'discount', label: 'Best discount' },
-  { key: 'low', label: 'Price: low to high' },
-  { key: 'high', label: 'Price: high to low' },
-];
-
-function sortProducts(list: Product[], key: SortKey): Product[] {
-  const inStockFirst = (a: Product, b: Product) => Number(totalStock(b) > 0) - Number(totalStock(a) > 0);
-  const sorted = [...list];
-  switch (key) {
-    case 'low':
-      return sorted.sort((a, b) => inStockFirst(a, b) || a.price_paise - b.price_paise);
-    case 'high':
-      return sorted.sort((a, b) => inStockFirst(a, b) || b.price_paise - a.price_paise);
-    case 'discount':
-      return sorted.sort(
-        (a, b) =>
-          inStockFirst(a, b) ||
-          discountPercent(b.price_paise, b.mrp_paise) - discountPercent(a.price_paise, a.mrp_paise),
-      );
-    default:
-      return sorted.sort(inStockFirst);
-  }
-}
 
 export default function SeasonScreen() {
   const c = useColors();
@@ -74,7 +46,7 @@ export default function SeasonScreen() {
         <View style={{ paddingHorizontal: 16 }}>
           <T variant="small">{data.products.length} items</T>
         </View>
-        <ChipRow options={SORTS} value={sort} onChange={setSort} />
+        <ChipRow options={SORT_OPTIONS} value={sort} onChange={setSort} />
         <View style={{ paddingHorizontal: 16 }}>
           {products.length === 0 ? <Empty title="No products yet" /> : <ProductGrid products={products} />}
         </View>

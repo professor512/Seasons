@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import type { Order, Product, Season } from './types';
+import type { Category, Order, Product, Season } from './types';
 
 const PRODUCT_FIELDS = '*, product_variants(*)';
 
@@ -44,6 +44,29 @@ export async function fetchLiveProducts(): Promise<Product[]> {
     .select(PRODUCT_FIELDS)
     .order('created_at', { ascending: false })
     .limit(200);
+  if (error) throw error;
+  return (data ?? []) as Product[];
+}
+
+export async function fetchCategories(): Promise<Category[]> {
+  const { data, error } = await supabase.from('categories').select('*').eq('is_published', true).order('sort_order').order('name');
+  if (error) throw error;
+  return (data ?? []) as Category[];
+}
+
+export async function fetchCategory(slug: string): Promise<Category | null> {
+  const { data, error } = await supabase.from('categories').select('*').eq('slug', slug).eq('is_published', true).maybeSingle();
+  if (error) throw error;
+  return data as Category | null;
+}
+
+/** Live products in a category, across all seasons that are on now. */
+export async function fetchCategoryProducts(categoryId: string): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select(PRODUCT_FIELDS)
+    .eq('category_id', categoryId)
+    .order('created_at', { ascending: false });
   if (error) throw error;
   return (data ?? []) as Product[];
 }

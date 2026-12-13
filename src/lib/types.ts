@@ -11,6 +11,16 @@ export type Season = {
   is_published: boolean;
 };
 
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  icon: string;
+  color: string;
+  sort_order: number;
+  is_published: boolean;
+};
+
 export type Variant = {
   id: string;
   product_id: string;
@@ -24,6 +34,7 @@ export type Variant = {
 export type Product = {
   id: string;
   season_id: string | null;
+  category_id: string | null;
   name: string;
   description: string | null;
   price_paise: number;

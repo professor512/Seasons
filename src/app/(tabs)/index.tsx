@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CategoryGrid } from '@/components/category-grid';
 import { HeroCarousel } from '@/components/hero-carousel';
 import { Icon } from '@/components/icon';
 import { discountPercent } from '@/components/price';
@@ -12,15 +13,15 @@ import { SectionHeader } from '@/components/section-header';
 import { Empty, ErrorView, Loading, T, useColors } from '@/components/ui';
 import { Brand } from '@/constants/brand';
 import { MaxContentWidth } from '@/constants/theme';
-import { fetchLiveProducts, fetchSeasons } from '@/lib/catalog';
+import { fetchCategories, fetchLiveProducts, fetchSeasons } from '@/lib/catalog';
 import { daysUntil, formatDate } from '@/lib/format';
 import type { Product } from '@/lib/types';
 import { useAsync } from '@/lib/use-async';
 import { useCart } from '@/providers/cart';
 
 async function loadHome() {
-  const [seasons, products] = await Promise.all([fetchSeasons(), fetchLiveProducts()]);
-  return { ...seasons, products };
+  const [seasons, products, categories] = await Promise.all([fetchSeasons(), fetchLiveProducts(), fetchCategories()]);
+  return { ...seasons, products, categories };
 }
 
 export default function HomeScreen() {
@@ -73,6 +74,13 @@ export default function HomeScreen() {
               <Perk ios="lock.shield" android="verified_user" label={'Secure UPI\n& card payments'} />
               <Perk ios="clock" android="schedule" label={'Limited\nseason stock'} />
             </View>
+
+            {data.categories.length > 0 ? (
+              <View style={{ gap: 14 }}>
+                <SectionHeader title="Shop by category" />
+                <CategoryGrid categories={data.categories} />
+              </View>
+            ) : null}
 
             {data.current.length === 0 ? (
               <Empty title="Nothing in season right now">

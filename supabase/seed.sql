@@ -23,3 +23,14 @@ insert into public.product_variants (product_id, name, sku, price_paise, stock, 
   ('a0000000-0000-4000-8000-000000000003', 'Navy', 'MUF-NVY', null, 0, 2),
   ('a0000000-0000-4000-8000-000000000004', 'Standard', 'KITE-10', null, 200, 1),
   ('a0000000-0000-4000-8000-000000000005', 'Standard', 'DIYA-12', null, 50, 1);
+
+-- Put the sample products into categories (categories come from the migration).
+update public.products p set category_id = c.id
+from public.categories c
+where (p.name, c.slug) in (
+  ('Star String Lights (10 m)', 'decor-lights'),
+  ('Plum Cake Gift Box', 'food-sweets'),
+  ('Woollen Mufflers', 'clothing'),
+  ('Patang Kite Pack (10)', 'toys-games'),
+  ('Clay Diya Set (12)', 'puja')
+);

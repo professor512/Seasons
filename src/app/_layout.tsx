@@ -13,6 +13,7 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="season/[slug]" options={{ title: '' }} />
+            <Stack.Screen name="category/[slug]" options={{ title: '' }} />
             <Stack.Screen name="product/[id]" options={{ title: '' }} />
             <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
             <Stack.Screen name="sign-in" options={{ title: 'Sign in', presentation: 'modal' }} />
