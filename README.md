@@ -137,6 +137,27 @@ on Android and Apple's service on iOS.
 The app asks for permission right after the first successful order, or from
 Account → Order notifications.
 
+### 5. Order confirmation email with GST invoice
+
+When an order is paid, the customer gets an email from your Gmail with a GST
+invoice PDF attached (numbered `SEA/2026-27/00001`, restarting each April).
+This uses the same trigger as push notifications, so do step 4.3 first (the
+notify secret, `notify-order` deploy and the two Vault secrets). Firebase and
+EAS are not needed for email.
+
+```bash
+npx supabase secrets set GMAIL_USER=you@gmail.com GMAIL_APP_PASSWORD="abcd efgh ijkl mnop"
+npx supabase secrets set SELLER_NAME="Seasons" SELLER_STATE="Maharashtra" \
+  SELLER_ADDRESS="Shop 4, MG Road
+Pune, Maharashtra 411001" SELLER_GSTIN=27ABCDE1234F1Z5 SELLER_EMAIL=you@gmail.com
+npx supabase functions deploy notify-order
+```
+
+`SELLER_STATE` decides CGST + SGST (same state as the customer) or IGST
+(other states). Leave out `SELLER_GSTIN` if you are not GST registered yet.
+Gmail allows about 500 emails a day. Have your accountant check the invoice
+format before going live.
+
 ## Checks
 
 ```sh

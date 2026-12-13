@@ -91,6 +91,7 @@ export type Order = {
   courier: string | null;
   tracking_number: string | null;
   tracking_url: string | null;
+  invoice_number: string | null;
   order_items?: OrderItem[];
   order_events?: OrderEvent[];
 };
