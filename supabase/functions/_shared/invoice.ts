@@ -1,4 +1,8 @@
-// Builds a simple GST tax invoice PDF. Prices in the store include GST, so the
+// Builds the invoice PDF. With SELLER_GSTIN set it is a GST tax invoice;
+// without it (not GST registered) it is a plain invoice with no tax shown,
+// since an unregistered seller can't charge or show GST.
+//
+// Tax invoice details: Prices in the store include GST, so the
 // taxable value is worked back from each line total. Same-state buyers are
 // charged CGST + SGST; other states IGST.
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'npm:pdf-lib@1.17.1';
@@ -76,7 +80,8 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
   const rule = (p: PDFPage, dy = 12) => p.drawLine({ start: { x: 40, y: y + dy }, end: { x: 555, y: y + dy }, thickness: 0.5, color: grey });
 
   text(seller.name, 40, 20, bold, brand);
-  right('TAX INVOICE', 555, 14, bold);
+  const gst = !!seller.gstin;
+  right(gst ? 'TAX INVOICE' : 'INVOICE', 555, 14, bold);
   y -= 18;
   for (const l of seller.address.split('\n').filter(Boolean)) {
     text(l, 40, 9, font, grey);
@@ -103,7 +108,7 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
     ['Invoice no.', order.invoice_number],
     ['Invoice date', paid],
     ['Order', '#' + order.id.slice(0, 8).toUpperCase()],
-    ['Place of supply', a.state],
+    ...(gst ? [['Place of supply', a.state]] : []),
   ]) {
     text(k, 340, 9, font, grey);
     right(v, 555, 10, bold);
@@ -112,11 +117,17 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
   y = Math.min(y, bottom) - 16;
 
   const intra = sameState(seller.state, a.state);
-  const cols = { item: 40, qty: 300, taxable: 390, tax: 470, total: 555 };
+  const cols = gst
+    ? { item: 40, qty: 300, taxable: 390, tax: 470, total: 555 }
+    : { item: 40, qty: 380, taxable: 470, tax: 0, total: 555 };
   text('Item', cols.item, 9, bold);
   right('Qty', cols.qty, 9, bold);
-  right('Taxable value', cols.taxable, 9, bold);
-  right(intra ? 'CGST + SGST' : 'IGST', cols.tax, 9, bold);
+  if (gst) {
+    right('Taxable value', cols.taxable, 9, bold);
+    right(intra ? 'CGST + SGST' : 'IGST', cols.tax, 9, bold);
+  } else {
+    right('Rate', cols.taxable, 9, bold);
+  }
   right('Amount', cols.total, 9, bold);
   y -= 8;
   rule(page, -12 + 8);
@@ -127,12 +138,20 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
     const name = l.name.length > 48 ? l.name.slice(0, 47) + '...' : l.name;
     text(name, cols.item, 10);
     right(String(l.qty), cols.qty);
-    right(rs(l.taxable), cols.taxable);
-    right(rs(l.tax), cols.tax);
+    if (gst) {
+      right(rs(l.taxable), cols.taxable);
+      right(rs(l.tax), cols.tax);
+    } else {
+      right(rs(Math.round(l.total / l.qty)), cols.taxable);
+    }
     right(rs(l.total), cols.total);
-    y -= 12;
-    text(`GST ${l.rate}%`, cols.item, 8, font, grey);
-    y -= 16;
+    if (gst) {
+      y -= 12;
+      text(`GST ${l.rate}%`, cols.item, 8, font, grey);
+      y -= 16;
+    } else {
+      y -= 20;
+    }
   }
   rule(page);
   y -= 8;
@@ -143,12 +162,15 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
   if (order.discount_paise) {
     summary.push([`Coupon ${order.coupon_code ?? ''} (included above)`, '- ' + rs(order.discount_paise)]);
   }
-  summary.push(['Taxable value', rs(taxable)]);
-  if (intra) {
-    const cgst = Math.floor(tax / 2);
-    summary.push(['CGST', rs(cgst)], ['SGST', rs(tax - cgst)]);
-  } else {
-    summary.push(['IGST', rs(tax)]);
+  // No tax lines for an unregistered seller.
+  if (gst) {
+    summary.push(['Taxable value', rs(taxable)]);
+    if (intra) {
+      const cgst = Math.floor(tax / 2);
+      summary.push(['CGST', rs(cgst)], ['SGST', rs(tax - cgst)]);
+    } else {
+      summary.push(['IGST', rs(tax)]);
+    }
   }
   for (const [k, v] of summary) {
     text(k, 300, 10, font, grey);
@@ -160,7 +182,13 @@ export async function buildInvoicePdf(order: InvoiceOrder, seller: Seller): Prom
   right(rs(order.total_paise), 555, 12, bold);
 
   y = 60;
-  text('This is a computer-generated invoice and does not need a signature.', 40, 8, font, grey);
+  text(
+    `This is a computer-generated invoice and does not need a signature.${gst ? '' : ' Seller not registered under GST.'}`,
+    40,
+    8,
+    font,
+    grey,
+  );
   y -= 11;
   text(`Paid online via Razorpay.${seller.email ? ` Questions? Write to ${seller.email}.` : ''}`, 40, 8, font, grey);
 

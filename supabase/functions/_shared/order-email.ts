@@ -8,7 +8,7 @@ const inr = (paise: number) =>
   '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 /**
- * Emails the order confirmation with the GST invoice attached. Runs at most
+ * Emails the order confirmation with the invoice attached. Runs at most
  * once per order: invoice_emailed_at is claimed before sending and released
  * again if Gmail refuses, so a retry can send it.
  */
@@ -50,7 +50,7 @@ export async function sendOrderConfirmation(db: SupabaseClient, orderId: string)
     await sendMail({
       to: userData.user.email,
       subject: `Order confirmed #${ref} · ${seller.name}`,
-      text: `Hi ${first},\n\nThanks for your order #${ref}. We've received your payment of ${inr(inv.total_paise)} and will let you know when it ships.\n\nYour GST invoice (${inv.invoice_number}) is attached.\n\n${seller.name}`,
+      text: `Hi ${first},\n\nThanks for your order #${ref}. We've received your payment of ${inr(inv.total_paise)} and will let you know when it ships.\n\nYour invoice (${inv.invoice_number}) is attached.\n\n${seller.name}`,
       html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1a1a1a">
   <h2 style="color:#C2410C;margin-bottom:4px">${esc(seller.name)}</h2>
   <p>Hi ${esc(first)},</p>
@@ -58,7 +58,7 @@ export async function sendOrderConfirmation(db: SupabaseClient, orderId: string)
   <table width="100%" style="border-collapse:collapse;border-top:1px solid #e4e4e7;border-bottom:1px solid #e4e4e7">${rows}
     <tr><td style="padding:8px 0"><b>Total paid</b></td><td align="right"><b>${inr(inv.total_paise)}</b></td></tr></table>
   <p style="color:#60646C;font-size:13px">Delivering to<br>${address}</p>
-  <p style="color:#60646C;font-size:13px">Your GST invoice <b>${esc(inv.invoice_number)}</b> is attached as a PDF.</p>
+  <p style="color:#60646C;font-size:13px">Your invoice <b>${esc(inv.invoice_number)}</b> is attached as a PDF.</p>
 </div>`,
       attachments: [{ filename: `Invoice-${inv.invoice_number.replace(/\//g, '-')}.pdf`, content: pdf, contentType: 'application/pdf' }],
     });
