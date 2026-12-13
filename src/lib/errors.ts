@@ -12,3 +12,17 @@ export function toError(e: unknown): Error {
   }
   return new Error(String(e));
 }
+
+/** Pulls the `error` text out of a failed Edge Function call. */
+export async function functionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  const ctx = (error as { context?: Response } | null)?.context;
+  if (ctx && typeof ctx.json === 'function') {
+    try {
+      const body = await ctx.json();
+      if (body?.error) return body.error;
+    } catch {
+      // ignore
+    }
+  }
+  return fallback;
+}

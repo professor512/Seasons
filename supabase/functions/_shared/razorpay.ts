@@ -65,3 +65,19 @@ export async function createRazorpayOrder(params: {
   }
   return (await res.json()) as RazorpayOrder;
 }
+
+export type RazorpayRefund = { id: string; amount: number; status: string };
+
+/** Refunds part or all of a captured payment back to the customer's original method. */
+export async function refundPayment(paymentId: string, amountPaise: number, notes?: Record<string, string>): Promise<RazorpayRefund> {
+  const auth = btoa(`${keyId()}:${Deno.env.get('RAZORPAY_KEY_SECRET')}`);
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}/refund`, {
+    method: 'POST',
+    headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount: amountPaise, speed: 'normal', notes }),
+  });
+  if (!res.ok) {
+    throw new Error(`Razorpay refund failed (${res.status}): ${await res.text()}`);
+  }
+  return (await res.json()) as RazorpayRefund;
+}

@@ -12,12 +12,16 @@ async function loadStats() {
       .eq('status', status);
     return n ?? 0;
   };
-  const [paid, review] = await Promise.all([count('paid'), count('needs_review')]);
+  const [paid, review, requests] = await Promise.all([
+    count('paid'),
+    count('needs_review'),
+    supabase.from('order_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+  ]);
   const { count: lowStock } = await supabase
     .from('product_variants')
     .select('id', { count: 'exact', head: true })
     .lte('stock', 5);
-  return { paid, review, lowStock: lowStock ?? 0 };
+  return { paid, review, requests: requests.count ?? 0, lowStock: lowStock ?? 0 };
 }
 
 export default function AdminHome() {
@@ -28,6 +32,7 @@ export default function AdminHome() {
         <Stat label="To pack" value={data?.paid} />
         <Stat label="Needs review" value={data?.review} />
         <Stat label="Low stock" value={data?.lowStock} />
+        <Stat label="Requests" value={data?.requests} />
       </Row>
       <Button title="Sales dashboard" onPress={() => router.push('/admin/sales')} />
       <Button title="Seasons" variant="secondary" onPress={() => router.push('/admin/seasons')} />
@@ -35,6 +40,11 @@ export default function AdminHome() {
       <Button title="Products and stock" variant="secondary" onPress={() => router.push('/admin/products')} />
       <Button title="Coupons" variant="secondary" onPress={() => router.push('/admin/coupons')} />
       <Button title="Orders" variant="secondary" onPress={() => router.push('/admin/orders')} />
+      <Button
+        title={data?.requests ? `Cancel & return requests (${data.requests})` : 'Cancel & return requests'}
+        variant="secondary"
+        onPress={() => router.push('/admin/requests')}
+      />
     </Screen>
   );
 }

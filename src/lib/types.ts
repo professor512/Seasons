@@ -96,6 +96,7 @@ export type Order = {
   discount_paise: number;
   order_items?: OrderItem[];
   order_events?: OrderEvent[];
+  order_requests?: OrderRequest[];
 };
 
 export type OrderEvent = { id: number; status: OrderStatus; created_at: string };
@@ -112,4 +113,17 @@ export type Coupon = {
   usage_limit: number | null;
   per_user_limit: number;
   is_active: boolean;
+};
+
+export type OrderRequest = {
+  id: string;
+  order_id: string;
+  kind: 'cancel' | 'return';
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  admin_note: string | null;
+  refund_paise: number | null;
+  restocked: boolean;
+  created_at: string;
+  resolved_at: string | null;
 };

@@ -102,9 +102,10 @@ export async function fetchMyOrders(): Promise<Order[]> {
 
 export async function fetchOrder(id: string): Promise<Order | null> {
   const { data, error } = await supabase.from('orders')
-    .select('*, order_items(*), order_events(*)')
+    .select('*, order_items(*), order_events(*), order_requests(*)')
     .eq('id', id)
     .order('created_at', { referencedTable: 'order_events' })
+    .order('created_at', { referencedTable: 'order_requests' })
     .maybeSingle();
   if (error) throw error;
   return data as Order | null;

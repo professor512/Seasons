@@ -37,3 +37,6 @@ verify_jwt = false
 
 [functions.notify-season]
 verify_jwt = false
+
+[functions.resolve-order-request]
+verify_jwt = true

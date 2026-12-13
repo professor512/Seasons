@@ -18,7 +18,7 @@ export default function AdminOrders() {
   const { data, error, loading, reload } = useAsync(`admin-orders:${filter}`, async () => {
     const { data: rows, error: err } = await supabase
       .from('orders')
-      .select('*, order_items(*)')
+      .select('*, order_items(*), order_requests(kind, status)')
       .eq('status', filter)
       .order('created_at');
     if (err) throw err;
@@ -100,6 +100,9 @@ function OrderCard({ order: o, onChanged }: { order: Order; onChanged: () => voi
           {i.quantity} × {i.product_name} ({i.variant_name})
         </T>
       ))}
+      {o.order_requests?.some((r) => r.status === 'pending') ? (
+        <T style={{ color: c.danger, fontWeight: '700' }}>Customer asked to cancel or return. Check Requests before shipping.</T>
+      ) : null}
       {o.tracking_number ? (
         <T variant="small">
           {o.courier} · {o.tracking_number}

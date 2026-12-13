@@ -2,6 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Linking, View } from 'react-native';
 
+import { OrderRequestSection } from '@/components/order-request-section';
 import { OrderTimeline } from '@/components/order-timeline';
 import { Button, Card, Empty, ErrorView, Loading, ProductImage, Row, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
@@ -94,6 +95,8 @@ export default function OrderScreen() {
           <T variant="heading">{formatPaise(order.total_paise)}</T>
         </Row>
       </Card>
+
+      <OrderRequestSection order={order} onChanged={reload} />
 
       <Card style={{ gap: Spacing.one }}>
         <T variant="small">Delivering to</T>
