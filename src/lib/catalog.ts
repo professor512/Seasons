@@ -37,6 +37,17 @@ export async function fetchSeasonProducts(seasonId: string): Promise<Product[]> 
   return (data ?? []) as Product[];
 }
 
+/** Every product that is live right now (row level security filters the rest). */
+export async function fetchLiveProducts(): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from('products')
+    .select(PRODUCT_FIELDS)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return (data ?? []) as Product[];
+}
+
 export async function searchProducts(query: string): Promise<Product[]> {
   const { data, error } = await supabase
     .from('products')
