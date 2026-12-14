@@ -35,7 +35,7 @@ export function RemindMeButton({ seasonId, color, inverted }: { seasonId: string
     try {
       const { error } = on
         ? await supabase.from('season_reminders').delete().eq('season_id', seasonId)
-        : await supabase.from('season_reminders').upsert({ user_id: userId, season_id: seasonId });
+        : await supabase.from('season_reminders').upsert({ user_id: userId, season_id: seasonId }, { onConflict: 'user_id,season_id', ignoreDuplicates: true });
       if (error) throw error;
       setOverride(!on);
       if (!on && !(await registerForPush({ ask: true }).catch(() => false))) {
