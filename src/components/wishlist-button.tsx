@@ -1,8 +1,10 @@
-import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Icon } from '@/components/icon';
 import { useColors } from '@/components/ui';
 import { useWishlist } from '@/providers/wishlist';
+
+const RED = '#E11D48';
 
 /** Heart toggle shown on product photos. */
 export function WishlistButton({ productId, size = 20, style }: { productId: string; size?: number; style?: StyleProp<ViewStyle> }) {
@@ -27,7 +29,12 @@ export function WishlistButton({ productId, size = 20, style }: { productId: str
         },
         style,
       ]}>
-      <Icon ios={on ? 'heart.fill' : 'heart'} android="favorite" size={size} color={on ? '#E11D48' : c.textSecondary} />
+      {on && Platform.OS !== 'ios' ? (
+        // Material Symbols only ships the outline heart, so the filled one is a text glyph.
+        <Text style={{ color: RED, fontSize: size * 1.15, lineHeight: size * 1.3, includeFontPadding: false }}>{'\u2665\uFE0E'}</Text>
+      ) : (
+        <Icon ios={on ? 'heart.fill' : 'heart'} android="favorite" size={size} color={on ? RED : c.textSecondary} />
+      )}
     </Pressable>
   );
 }

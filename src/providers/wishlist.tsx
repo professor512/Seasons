@@ -46,7 +46,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
       const on = !ids.has(productId);
       setChanges({ owner: userId, map: { ...overrides, [productId]: on } });
       const done = on
-        ? supabase.from('wishlist_items').upsert({ user_id: userId, product_id: productId })
+        ? supabase.from('wishlist_items').upsert({ user_id: userId, product_id: productId }, { onConflict: 'user_id,product_id', ignoreDuplicates: true })
         : supabase.from('wishlist_items').delete().eq('product_id', productId);
       done.then(({ error }) => {
         // Roll back the heart if the server said no.
