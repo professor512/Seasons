@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable } from 'react-native';
 
@@ -16,7 +17,8 @@ const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { paid: 'packed', packed
 
 export default function AdminOrders() {
   const c = useColors();
-  const [filter, setFilter] = useState<OrderStatus>('paid');
+  const { status } = useLocalSearchParams<{ status?: string }>();
+  const [filter, setFilter] = useState<OrderStatus>(FILTERS.includes(status as OrderStatus) ? (status as OrderStatus) : 'paid');
   const { data, error, loading, reload } = useAsync(`admin-orders:${filter}`, async () => {
     const { data: rows, error: err } = await supabase
       .from('orders')
