@@ -15,35 +15,39 @@ export function ProductCard({ product, width }: { product: Product; width?: numb
   const c = useColors();
   const stock = totalStock(product);
   const off = discountPercent(product.price_paise, product.mrp_paise);
+  // The heart sits beside the card's Pressable, not inside it: on the web both
+  // render as <button>, and a button inside a button is invalid HTML.
   return (
-    <Pressable
-      onPress={() => open(product.id)}
-      accessibilityRole="button"
-      accessibilityLabel={product.name}
-      style={({ pressed }) => [styles.card, width ? { width } : { flex: 1 }, { opacity: pressed ? 0.85 : 1 }]}>
-      <View>
-        <ProductImage uri={product.image_urls[0]} style={{ borderRadius: 12 }} />
-        <View style={styles.badgeSlot}>
-          <DiscountBadge percent={off} />
-        </View>
-        {stock === 0 ? (
-          <View pointerEvents="none" style={[styles.soldOut, { backgroundColor: 'rgba(0,0,0,0.45)' }]}>
-            <T style={{ color: '#fff', fontWeight: '700' }}>Sold out</T>
+    <View style={width ? { width } : { flex: 1 }}>
+      <Pressable
+        onPress={() => open(product.id)}
+        accessibilityRole="button"
+        accessibilityLabel={product.name}
+        style={({ pressed }) => [styles.card, { opacity: pressed ? 0.85 : 1 }]}>
+        <View>
+          <ProductImage uri={product.image_urls[0]} style={{ borderRadius: 12 }} />
+          <View style={styles.badgeSlot}>
+            <DiscountBadge percent={off} />
           </View>
-        ) : null}
-        <WishlistButton productId={product.id} size={16} style={styles.heart} />
-      </View>
-      <View style={styles.body}>
-        <T numberOfLines={2} style={{ fontSize: 14, fontWeight: '500', minHeight: 38 }}>
-          {product.name}
-        </T>
-        <RatingBadge avg={product.rating_avg} count={product.rating_count} />
-        <PriceTag price={product.price_paise} mrp={product.mrp_paise} size="sm" />
-        {stock > 0 && stock <= 5 ? (
-          <T style={{ fontSize: 12, color: c.danger, fontWeight: '600' }}>Only {stock} left</T>
-        ) : null}
-      </View>
-    </Pressable>
+          {stock === 0 ? (
+            <View pointerEvents="none" style={[styles.soldOut, { backgroundColor: 'rgba(0,0,0,0.45)' }]}>
+              <T style={{ color: '#fff', fontWeight: '700' }}>Sold out</T>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.body}>
+          <T numberOfLines={2} style={{ fontSize: 14, fontWeight: '500', minHeight: 38 }}>
+            {product.name}
+          </T>
+          <RatingBadge avg={product.rating_avg} count={product.rating_count} />
+          <PriceTag price={product.price_paise} mrp={product.mrp_paise} size="sm" />
+          {stock > 0 && stock <= 5 ? (
+            <T style={{ fontSize: 12, color: c.danger, fontWeight: '600' }}>Only {stock} left</T>
+          ) : null}
+        </View>
+      </Pressable>
+      <WishlistButton productId={product.id} size={16} style={styles.heart} />
+    </View>
   );
 }
 
